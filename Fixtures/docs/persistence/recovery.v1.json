@@ -1,0 +1,230 @@
+{
+  "fixtureVersion": 1,
+  "notes": "Abstract marker and slot integrity flags; not filesystem crash simulation.",
+  "cases": [
+    {
+      "id": "initial",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": true
+        }
+      },
+      "expected": "1"
+    },
+    {
+      "id": "staged_new_slot",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": true
+        },
+        "B": {
+          "generation": 2,
+          "revision": 1,
+          "valid": true
+        }
+      },
+      "expected": "1"
+    },
+    {
+      "id": "committed_new_slot",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        },
+        {
+          "generation": 2,
+          "revision": 1,
+          "slot": "B",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": true
+        },
+        "B": {
+          "generation": 2,
+          "revision": 1,
+          "valid": true
+        }
+      },
+      "expected": "2"
+    },
+    {
+      "id": "torn_marker",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        },
+        {
+          "generation": 2,
+          "revision": 1,
+          "slot": "B",
+          "valid": false
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": true
+        },
+        "B": {
+          "generation": 2,
+          "revision": 1,
+          "valid": true
+        }
+      },
+      "expected": "1"
+    },
+    {
+      "id": "corrupt_latest_slot",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        },
+        {
+          "generation": 2,
+          "revision": 1,
+          "slot": "B",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": true
+        },
+        "B": {
+          "generation": 2,
+          "revision": 1,
+          "valid": false
+        }
+      },
+      "expected": "recovery:1"
+    },
+    {
+      "id": "overwritten_old_slot",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        },
+        {
+          "generation": 2,
+          "revision": 1,
+          "slot": "B",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 3,
+          "revision": 2,
+          "valid": true
+        },
+        "B": {
+          "generation": 2,
+          "revision": 1,
+          "valid": true
+        }
+      },
+      "expected": "2"
+    },
+    {
+      "id": "no_valid_marker",
+      "markers": [],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": true
+        }
+      },
+      "expected": "recovery:none"
+    },
+    {
+      "id": "all_corrupt",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 0,
+          "slot": "A",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 0,
+          "valid": false
+        }
+      },
+      "expected": "recovery:none"
+    },
+    {
+      "id": "same_revision_migration",
+      "markers": [
+        {
+          "generation": 1,
+          "revision": 5,
+          "slot": "A",
+          "valid": true
+        },
+        {
+          "generation": 2,
+          "revision": 5,
+          "slot": "B",
+          "valid": true
+        }
+      ],
+      "slots": {
+        "A": {
+          "generation": 1,
+          "revision": 5,
+          "valid": true
+        },
+        "B": {
+          "generation": 2,
+          "revision": 5,
+          "valid": true
+        }
+      },
+      "expected": "2"
+    }
+  ]
+}

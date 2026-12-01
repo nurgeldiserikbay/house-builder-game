@@ -12,5 +12,6 @@
   <ItemGroup>
     <Compile Include="../../../Assets/HouseBuilder/Core/**/*.cs" />
     <Compile Include="../../../Assets/HouseBuilder/Modules/**/*.cs" />
+    <Compile Include="../../../Assets/HouseBuilder/Infrastructure/**/*.cs" />
   </ItemGroup>
 </Project>

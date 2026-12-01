@@ -37,8 +37,8 @@ jobs:
       - name: Domain has no UnityEngine dependency and Core does not know modules (ADR-01, MOD-T10)
         run: |
           grep -q '"noEngineReferences": true' Assets/HouseBuilder/Core/HouseBuilder.Core.asmdef
-          for f in Assets/HouseBuilder/Modules/*/*.asmdef; do grep -q '"noEngineReferences": true' "$f"; done
-          ! grep -rn "using UnityEngine" Assets/HouseBuilder/Core Assets/HouseBuilder/Modules
+          for f in Assets/HouseBuilder/Modules/*/*.asmdef Assets/HouseBuilder/Infrastructure/*/*.asmdef; do grep -q '"noEngineReferences": true' "$f"; done
+          ! grep -rn "using UnityEngine" Assets/HouseBuilder/Core Assets/HouseBuilder/Modules Assets/HouseBuilder/Infrastructure
           ! grep -rn "HouseBuilder.Modules" Assets/HouseBuilder/Core
       - name: Canonical JSON vectors reproduce from the Python reference (OD-05)
         run: |
