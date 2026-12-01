@@ -34,7 +34,13 @@ jobs:
       - name: Unity version matches ADR-18 baseline (REPO-T06)
         run: |
           grep -qx "m_EditorVersion: 6000.6.8f1" ProjectSettings/ProjectVersion.txt
-      - name: Domain has no UnityEngine dependency (ADR-01)
+      - name: Domain has no UnityEngine dependency and Core does not know modules (ADR-01, MOD-T10)
         run: |
           grep -q '"noEngineReferences": true' Assets/HouseBuilder/Core/HouseBuilder.Core.asmdef
-          ! grep -rn "using UnityEngine" Assets/HouseBuilder/Core
+          for f in Assets/HouseBuilder/Modules/*/*.asmdef; do grep -q '"noEngineReferences": true' "$f"; done
+          ! grep -rn "using UnityEngine" Assets/HouseBuilder/Core Assets/HouseBuilder/Modules
+          ! grep -rn "HouseBuilder.Modules" Assets/HouseBuilder/Core
+      - name: Canonical JSON vectors reproduce from the Python reference (OD-05)
+        run: |
+          python tools/gen_canonical_vectors.py
+          git diff --exit-code Fixtures/game/canonical-json.v1.json
