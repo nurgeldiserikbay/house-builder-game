@@ -1,0 +1,40 @@
+name: core-tests
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+jobs:
+  dotnet-domain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Pure C# domain tests (xUnit, netstandard2.1 / C# 9 sources)
+        run: dotnet test Tests/DotNet/HouseBuilder.Core.sln --logger "trx;LogFileName=core.trx" --results-directory TestResults
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-test-results
+          path: TestResults
+
+  docs-pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: nurgeldiserikbay/house-builder-docs
+          path: _docs
+          fetch-depth: 0
+      - name: Mirrored fixtures match pinned docs SHA (REPO-T01 partial)
+        run: python tools/verify_docs_pin.py _docs
+      - name: Unity version matches ADR-18 baseline (REPO-T06)
+        run: |
+          grep -qx "m_EditorVersion: 6000.6.8f1" ProjectSettings/ProjectVersion.txt
+      - name: Domain has no UnityEngine dependency (ADR-01)
+        run: |
+          grep -q '"noEngineReferences": true' Assets/HouseBuilder/Core/HouseBuilder.Core.asmdef
+          ! grep -rn "using UnityEngine" Assets/HouseBuilder/Core
