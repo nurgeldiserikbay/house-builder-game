@@ -32,7 +32,8 @@ jobs:
       - name: Mirrored fixtures match pinned docs SHA (REPO-T01 partial)
         run: python tools/verify_docs_pin.py _docs
       - name: Unity version matches ADR-18 baseline (REPO-T06)
-        run: grep -qx "m_EditorVersion: 6000.6.8f1" ProjectSettings/ProjectVersion.txt
+        run: |
+          grep -qx "m_EditorVersion: 6000.6.8f1" ProjectSettings/ProjectVersion.txt
       - name: Domain has no UnityEngine dependency (ADR-01)
         run: |
           grep -q '"noEngineReferences": true' Assets/HouseBuilder/Core/HouseBuilder.Core.asmdef
