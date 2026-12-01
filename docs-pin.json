@@ -1,0 +1,9 @@
+{
+  "repository": "nurgeldiserikbay/house-builder-docs",
+  "sha": "73534e7d03c8e85519b9bf988da172f92057fb24",
+  "mirroredFiles": [
+    "fixtures/geometry/topology.v1.json",
+    "fixtures/geometry/structures.v1.json"
+  ],
+  "mirrorRoot": "Fixtures/docs"
+}

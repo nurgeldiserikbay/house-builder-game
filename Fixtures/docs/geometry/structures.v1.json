@@ -1,0 +1,383 @@
+{
+  "fixtureVersion": 1,
+  "coordinateUnit": "mm",
+  "notes": "Support graph cases cover reachability and cycles only; actual contact and span rules remain domain tests. Opening fixtures use zero edge clearance to isolate geometry.",
+  "cases": [
+    {
+      "id": "GEO-T08-VALID",
+      "kind": "openings",
+      "wallLengthMm": 6000,
+      "wallHeightMm": 2800,
+      "openings": [
+        {
+          "offsetMm": 500,
+          "widthMm": 900,
+          "sillMm": 0,
+          "heightMm": 2100
+        },
+        {
+          "offsetMm": 2500,
+          "widthMm": 1200,
+          "sillMm": 900,
+          "heightMm": 1000
+        }
+      ],
+      "expected": {
+        "valid": true,
+        "netSideAreaMm2": 13710000
+      }
+    },
+    {
+      "id": "GEO-T08-OVERLAP",
+      "kind": "openings",
+      "wallLengthMm": 6000,
+      "wallHeightMm": 2800,
+      "openings": [
+        {
+          "offsetMm": 500,
+          "widthMm": 1000,
+          "sillMm": 0,
+          "heightMm": 2100
+        },
+        {
+          "offsetMm": 1000,
+          "widthMm": 1200,
+          "sillMm": 900,
+          "heightMm": 1000
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "error": "OPENING_CONFLICT"
+      }
+    },
+    {
+      "id": "GEO-T08-OUTSIDE",
+      "kind": "openings",
+      "wallLengthMm": 6000,
+      "wallHeightMm": 2800,
+      "openings": [
+        {
+          "offsetMm": 5500,
+          "widthMm": 900,
+          "sillMm": 0,
+          "heightMm": 2100
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "error": "OPENING_OUTSIDE_WALL"
+      }
+    },
+    {
+      "id": "GEO-T09",
+      "kind": "wallSplit",
+      "wallLengthMm": 6000,
+      "splitMm": 1000,
+      "openings": [
+        {
+          "offsetMm": 500,
+          "widthMm": 900,
+          "sillMm": 0,
+          "heightMm": 2100
+        }
+      ],
+      "expected": {
+        "valid": false,
+        "error": "OPENING_CONFLICT"
+      }
+    },
+    {
+      "id": "GEO-T09-CLEAR",
+      "kind": "wallSplit",
+      "wallLengthMm": 6000,
+      "splitMm": 3000,
+      "openings": [
+        {
+          "offsetMm": 4000,
+          "widthMm": 900,
+          "sillMm": 0,
+          "heightMm": 2100
+        }
+      ],
+      "expected": {
+        "valid": true,
+        "newOffsetMm": 1000
+      }
+    },
+    {
+      "id": "GEO-T10",
+      "kind": "slab",
+      "outer": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "holes": [
+        [
+          [
+            1000,
+            1000
+          ],
+          [
+            1000,
+            2000
+          ],
+          [
+            3000,
+            2000
+          ],
+          [
+            3000,
+            1000
+          ]
+        ]
+      ],
+      "thicknessMm": 200,
+      "expected": {
+        "valid": true,
+        "netAreaMm2": 22000000
+      }
+    },
+    {
+      "id": "GEO-T12-FLAT",
+      "kind": "roof",
+      "roofType": "flat",
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "overhangMm": 0,
+      "expected": {
+        "valid": true,
+        "projectedAreaMm2": 24000000
+      }
+    },
+    {
+      "id": "GEO-T12-GABLE",
+      "kind": "roof",
+      "roofType": "gable",
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "overhangMm": 0,
+      "ridgeAxis": "X",
+      "riseMm": 1500,
+      "expected": {
+        "valid": true,
+        "ridgeLengthMm": 6000,
+        "slopeLengthMm": 2500,
+        "roofAreaMm2": 30000000
+      }
+    },
+    {
+      "id": "GEO-T12-UNSUPPORTED",
+      "kind": "roof",
+      "roofType": "gable",
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          2000
+        ],
+        [
+          3000,
+          2000
+        ],
+        [
+          3000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ]
+      ],
+      "overhangMm": 0,
+      "expected": {
+        "valid": false,
+        "error": "UNSUPPORTED_ROOF_FOOTPRINT"
+      }
+    },
+    {
+      "id": "STR-T01",
+      "kind": "support",
+      "roots": [
+        "foundation"
+      ],
+      "nodes": [
+        "foundation",
+        "wall",
+        "roof"
+      ],
+      "edges": [
+        [
+          "wall",
+          "foundation"
+        ],
+        [
+          "roof",
+          "wall"
+        ]
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "STR-T03",
+      "kind": "support",
+      "roots": [
+        "foundation"
+      ],
+      "nodes": [
+        "foundation",
+        "roof"
+      ],
+      "edges": [],
+      "expected": {
+        "valid": false,
+        "error": "MISSING_SUPPORT"
+      }
+    },
+    {
+      "id": "STR-T04",
+      "kind": "support",
+      "roots": [
+        "foundation"
+      ],
+      "nodes": [
+        "foundation",
+        "wall",
+        "roof"
+      ],
+      "edges": [
+        [
+          "wall",
+          "roof"
+        ],
+        [
+          "roof",
+          "wall"
+        ]
+      ],
+      "expected": {
+        "valid": false,
+        "error": "SUPPORT_CYCLE"
+      }
+    },
+    {
+      "id": "STR-T02",
+      "kind": "support",
+      "roots": [
+        "foundation"
+      ],
+      "nodes": [
+        "foundation",
+        "wallA",
+        "wallB",
+        "roof"
+      ],
+      "edges": [
+        [
+          "wallA",
+          "foundation"
+        ],
+        [
+          "wallB",
+          "foundation"
+        ],
+        [
+          "roof",
+          "wallA"
+        ],
+        [
+          "roof",
+          "wallB"
+        ]
+      ],
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "id": "STR-T11",
+      "kind": "support",
+      "roots": [
+        "foundation"
+      ],
+      "nodes": [
+        "foundation",
+        "wall",
+        "roof"
+      ],
+      "edges": [
+        [
+          "wall",
+          "foundation"
+        ],
+        [
+          "wall",
+          "roof"
+        ],
+        [
+          "roof",
+          "wall"
+        ]
+      ],
+      "expected": {
+        "valid": false,
+        "error": "SUPPORT_CYCLE"
+      }
+    }
+  ]
+}

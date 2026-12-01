@@ -1,0 +1,367 @@
+{
+  "fixtureVersion": 1,
+  "coordinateUnit": "mm",
+  "coordinatePlane": "XZ",
+  "cases": [
+    {
+      "id": "GEO-T01",
+      "description": "Rectangle centerline and inner area",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          4000,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "thicknessMm": 200,
+      "expected": {
+        "boundedFaces": 1,
+        "centerlineAreaMm2": "12000000",
+        "innerAreaMm2": "10640000"
+      }
+    },
+    {
+      "id": "GEO-T02",
+      "description": "L-shaped room",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          6000,
+          0
+        ],
+        [
+          6000,
+          2000
+        ],
+        [
+          3000,
+          2000
+        ],
+        [
+          3000,
+          5000
+        ],
+        [
+          0,
+          5000
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "expected": {
+        "boundedFaces": 1,
+        "centerlineAreaMm2": "21000000"
+      }
+    },
+    {
+      "id": "GEO-T03",
+      "description": "T-junction",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          2000,
+          0
+        ],
+        [
+          2000,
+          3000
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": {
+        "normalizedNodes": 4,
+        "normalizedSegments": 3,
+        "boundedFaces": 0
+      }
+    },
+    {
+      "id": "GEO-T04",
+      "description": "Crossing",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          4000
+        ],
+        [
+          0,
+          4000
+        ],
+        [
+          4000,
+          0
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": {
+        "normalizedNodes": 5,
+        "normalizedSegments": 4,
+        "boundedFaces": 0
+      }
+    },
+    {
+      "id": "GEO-T04-FRACTION",
+      "description": "Nonintegral crossing",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          1000,
+          1000
+        ],
+        [
+          0,
+          999
+        ],
+        [
+          1000,
+          0
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": {
+        "error": "FRACTIONAL_INTERSECTION"
+      }
+    },
+    {
+      "id": "GEO-T05",
+      "description": "Collinear overlap",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          2000,
+          0
+        ],
+        [
+          6000,
+          0
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": {
+        "error": "COLLINEAR_OVERLAP"
+      }
+    },
+    {
+      "id": "GEO-T06",
+      "description": "Nested rings",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          10000
+        ],
+        [
+          0,
+          10000
+        ],
+        [
+          3000,
+          3000
+        ],
+        [
+          7000,
+          3000
+        ],
+        [
+          7000,
+          7000
+        ],
+        [
+          3000,
+          7000
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          4
+        ]
+      ],
+      "expected": {
+        "boundedFaces": 2,
+        "centerlineAreasMm2": [
+          "16000000",
+          "84000000"
+        ]
+      }
+    },
+    {
+      "id": "GEO-T07",
+      "description": "Open chain",
+      "vertices": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          4000,
+          3000
+        ]
+      ],
+      "segments": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": {
+        "boundedFaces": 0
+      }
+    }
+  ]
+}
