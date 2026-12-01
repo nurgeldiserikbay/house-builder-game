@@ -1,0 +1,14 @@
+{
+    "name": "HouseBuilder.Modules.Economy",
+    "rootNamespace": "HouseBuilder.Modules.Economy",
+    "references": ["HouseBuilder.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
