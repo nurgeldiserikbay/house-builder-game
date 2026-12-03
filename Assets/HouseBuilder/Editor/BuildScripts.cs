@@ -82,11 +82,27 @@ namespace HouseBuilder.Editor
 
         private static void EnsureBootScene()
         {
-            if (File.Exists(BootScenePath)) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(BootScenePath));
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(scene, BootScenePath);
-            AssetDatabase.Refresh();
+            if (!File.Exists(BootScenePath))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(BootScenePath));
+                var created = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(created, BootScenePath);
+                AssetDatabase.Refresh();
+            }
+            EnsureBootSmoke();
+        }
+
+        /// <summary>Boot.unity must contain exactly one BootSmoke (IMP-07 device smoke); adds it if missing.</summary>
+        [MenuItem("HouseBuilder/Build/Ensure BootSmoke In Boot Scene")]
+        public static void EnsureBootSmoke()
+        {
+            var scene = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Single);
+            if (UnityEngine.Object.FindAnyObjectByType<HouseBuilder.Presentation.Unity.BootSmoke>() != null) return;
+            var go = new GameObject("BootSmoke");
+            go.AddComponent<HouseBuilder.Presentation.Unity.BootSmoke>();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[HB-BUILD] BootSmoke added to " + BootScenePath);
         }
 
         private static string OutputDirectory()

@@ -1,0 +1,18 @@
+{
+    "name": "HouseBuilder.Presentation.Unity",
+    "rootNamespace": "HouseBuilder.Presentation.Unity",
+    "references": [
+        "HouseBuilder.Core",
+        "HouseBuilder.Modules.Economy",
+        "HouseBuilder.Infrastructure.Persistence"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

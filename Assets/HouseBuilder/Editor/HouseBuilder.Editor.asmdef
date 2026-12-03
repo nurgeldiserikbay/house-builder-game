@@ -1,7 +1,9 @@
 {
     "name": "HouseBuilder.Editor",
     "rootNamespace": "HouseBuilder.Editor",
-    "references": [],
+    "references": [
+        "HouseBuilder.Presentation.Unity"
+    ],
     "includePlatforms": [
         "Editor"
     ],
