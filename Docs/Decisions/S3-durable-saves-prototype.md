@@ -1,6 +1,6 @@
 # S3 / IMP-03 — durable saves: protocol model (pure C#)
 
-Статус: **in progress**. Протокол сохранения и выбор восстановления реализованы и проверены на модели файловой системы с crash injection. **Реальная durability на Android (fsync/rename, power loss, disk full) — blocked**: нужен Unity player + устройство (SAVE-T20). IMP-03 не закрыт.
+Статус: **in progress** (обновлено 2026-12-03: kill-тест на устройстве 30/30, см. ниже). Протокол сохранения и выбор восстановления реализованы и проверены на модели файловой системы с crash injection. **Реальная durability на Android (fsync/rename, power loss, disk full) — blocked**: нужен Unity player + устройство (SAVE-T20). IMP-03 не закрыт.
 
 Docs pin обновлён до `48633d0` (добавлено зеркало `fixtures/persistence/recovery.v1.json`; geometry fixtures не изменились).
 
@@ -26,3 +26,25 @@ Docs pin обновлён до `48633d0` (добавлено зеркало `fix
 - Межпроцессная блокировка writer (file lock) — в адаптере Unity.
 - Journal + checkpoints (SAVE-04), миграции (SAVE-06), импорт/remap (SAVE-12) — не начаты.
 - Framing marker и выбор файлов — кандидаты; утвердить в docs после S3 на устройстве (OD-06).
+
+## Прогон на устройстве (2026-12-03, Samsung Galaxy A51, Android 13, IL2CPP)
+Режим `SaveCrashProbe` (запуск с `hbmode`/`hbsize`/`hbkillms`, см. `HbLaunchMode`), PC-скрипт `tools/device/save-crash-test.ps1`. Мир 1 МБ, содержимое детерминированно выводится из номера ревизии; адаптер `FileDurableFiles` (FileStream + `Flush(true)`) в `persistentDataPath` (внешнее app-specific хранилище).
+
+| Проверка | Результат |
+|---|---|
+| `am force-stop` в случайный момент записи | **15/15** PASS |
+| SIGKILL изнутри процесса через 1–6 с (`adb shell kill -9` на этом устройстве не работает) | **15/15** PASS |
+| Критерий | каждое восстановление `Committed`, `valid=true`, поколение ∈ [последний COMMITTED, +1], рваных/смешанных payload нет; 149 коммитов за прогон |
+| `adb reboot` во время записи (синхронизация ядра, **не** потеря питания) | 1 перезагрузка выполнена, восстановление **не проверено** (adb unauthorized после перезагрузки) |
+| Потеря питания | **не проверено** — без root на телефоне с несъёмной батареей не моделируется |
+
+**Найден и исправлен дефект:** `SaveEnvelope.Decode` разбирал конверт с лимитами canonical JSON по умолчанию (строка ≤ 1 МиБ), а весь мир хранится одной base64-строкой — мир от ~0,75 МБ не проходил readback (`STORAGE_FAILED`). Лимиты теперь следуют `MaxPayloadBytes`; тест `SAVE_LargeWorldCommitsAndReopens` (100 КБ / 1 МБ / 5 МБ) падал до исправления. `dotnet test`: 97 passed, 1 skipped.
+
+### Время commit на устройстве (20 коммитов, encode + запись + fsync + readback)
+| Мир | p50 | p95 | open | слот |
+|---|---|---|---|---|
+| 100 КБ | 43,9 мс | 50,6 мс | 36,5 мс | 137 073 Б |
+| 1 МБ | 487,9 мс | 496,9 мс | 497,0 мс | 1 398 698 Б |
+| 5 МБ | 2349 мс | 2388 мс | 2347 мс | 6 991 358 Б |
+
+**PERF p95 ≤ 300 мс выполнен только для 100 КБ.** Открытие почти так же дорого, как commit, — вероятно, время уходит на CPU (base64, SHA-256, разбор JSON при readback), а не на диск; не профилировано. Варианты: хранить payload бинарно (без base64), проверять readback по хешу без полного разбора, журнал + checkpoints (SAVE-04) вместо полной перезаписи мира. Нужен целевой размер мира MVP, чтобы решить, критично ли это.
