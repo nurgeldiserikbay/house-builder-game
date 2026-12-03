@@ -39,3 +39,8 @@ TestResults/
 *.p12
 *.pem
 .env
+
+# Editor-generated IDE config
+.vscode/
+/*.slnx
+.utmp/
