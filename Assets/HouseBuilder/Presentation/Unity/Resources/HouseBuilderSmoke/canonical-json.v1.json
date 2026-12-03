@@ -1,0 +1,94 @@
+{
+  "fixtureVersion": 1,
+  "profile": "hb-canonical-1",
+  "valid": [
+    {
+      "id": "empty-object",
+      "input": "{}",
+      "canonical": "{}",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "command-envelope",
+      "input": "{ \"typeId\": \"game.construction.build_wall\", \"payloadVersion\": 1,\n \"commandId\": \"00000000-0000-4000-8000-000000000020\", \"expectedRevision\": \"12\", \"payload\": {\"thicknessMm\": 200, \"start\": [0, 0], \"end\": [4000, 0]} }",
+      "canonical": "{\"commandId\":\"00000000-0000-4000-8000-000000000020\",\"expectedRevision\":\"12\",\"payload\":{\"end\":[4000,0],\"start\":[0,0],\"thicknessMm\":200},\"payloadVersion\":1,\"typeId\":\"game.construction.build_wall\"}",
+      "sha256": "56f3bb7ac4e69569a83a6b0b3000717ac3a0407184ec86a307cf69b5c5da3346"
+    },
+    {
+      "id": "key-order-utf16",
+      "input": "{\"b\":1,\"a\":2,\"A\":3,\"é\":4,\"😀\":5,\"｡\":6,\"aa\":7,\"\":8}",
+      "canonical": "{\"\":8,\"A\":3,\"a\":2,\"aa\":7,\"b\":1,\"é\":4,\"😀\":5,\"｡\":6}",
+      "sha256": "69d5c10ffc9c028b34a6acb6597769b5f2613738df4daa74c2137fc4c7e7ae5a"
+    },
+    {
+      "id": "escapes",
+      "input": "{\"s\":\"quote\\\" backslash\\\\ slash\\/ nl\\n tab\\t ctl\\u0001 del\\u007f bmp\\u00e9 emoji\\ud83c\\udfe0\"}",
+      "canonical": "{\"s\":\"quote\\\" backslash\\\\ slash/ nl\\n tab\\t ctl\\u0001 del bmpé emoji🏠\"}",
+      "sha256": "fa3742845a5b4d667a116372a4b79b5a51a509e894a15a5ea6e2519898424cc9"
+    },
+    {
+      "id": "nested-arrays",
+      "input": "[[],[[]],{\"x\":[1,-2,0,9223372036854775807,-9223372036854775808]},true,false,null]",
+      "canonical": "[[],[[]],{\"x\":[1,-2,0,9223372036854775807,-9223372036854775808]},true,false,null]",
+      "sha256": "bfd9c518d27818bb70c28558a6542bab0d410251f1d94603573eeeb53687b4ea"
+    },
+    {
+      "id": "unicode-raw",
+      "input": "{\"name\":\"Дом мечты\",\"kk\":\"Үй\",\"zh\":\"房子\"}",
+      "canonical": "{\"kk\":\"Үй\",\"name\":\"Дом мечты\",\"zh\":\"房子\"}",
+      "sha256": "de201d7c721d2cdc66debdff0e0457ee296e1f553130f318eb9492fee1b49842"
+    }
+  ],
+  "invalid": [
+    {
+      "id": "duplicate-key",
+      "input": "{\"a\":1,\"a\":2}",
+      "error": "DUPLICATE_KEY"
+    },
+    {
+      "id": "float",
+      "input": "{\"a\":1.5}",
+      "error": "NON_INTEGER_NUMBER"
+    },
+    {
+      "id": "exponent",
+      "input": "{\"a\":1e3}",
+      "error": "NON_INTEGER_NUMBER"
+    },
+    {
+      "id": "negative-zero",
+      "input": "-0",
+      "error": "NEGATIVE_ZERO"
+    },
+    {
+      "id": "leading-zero",
+      "input": "[01]",
+      "error": "LEADING_ZERO"
+    },
+    {
+      "id": "overflow",
+      "input": "9223372036854775808",
+      "error": "INTEGER_OUT_OF_RANGE"
+    },
+    {
+      "id": "lone-surrogate",
+      "input": "\"\\ud800\"",
+      "error": "LONE_SURROGATE"
+    },
+    {
+      "id": "trailing",
+      "input": "{} x",
+      "error": "TRAILING_DATA"
+    },
+    {
+      "id": "raw-control",
+      "input": "\"a\u0001b\"",
+      "error": "CONTROL_CHARACTER"
+    },
+    {
+      "id": "deep",
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "error": "DEPTH_LIMIT"
+    }
+  ]
+}
