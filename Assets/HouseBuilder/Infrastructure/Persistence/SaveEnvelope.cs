@@ -41,6 +41,21 @@ namespace HouseBuilder.Infrastructure.Persistence
     {
         public const int MaxPayloadBytes = 48 * 1024 * 1024;
 
+        /// <summary>
+        /// The envelope carries the whole world as one base64 string, so its parse limits must follow MaxPayloadBytes,
+        /// not the general 1 MiB string / 16 MiB document defaults (a ~1 MB world failed readback on device, IMP-03).
+        /// </summary>
+        private static readonly JsonLimits EnvelopeLimits = new JsonLimits
+        {
+            MaxDepth = 4,
+            MaxLength = MaxPayloadBytes * 2,
+            MaxStringLength = (MaxPayloadBytes + 2) / 3 * 4,
+            MaxMembers = 64,
+        };
+
+        /// <summary>World payload: whole document up to MaxPayloadBytes; per-string and depth limits stay at defaults.</summary>
+        private static readonly JsonLimits WorldLimits = new JsonLimits { MaxLength = MaxPayloadBytes };
+
         public static byte[] Encode(SaveIdentity id, DataValue world, string createdAt, string updatedAt, string appVersion)
         {
             byte[] raw = Utf8.GetBytes(CanonicalJson.Write(world));
@@ -70,7 +85,7 @@ namespace HouseBuilder.Infrastructure.Persistence
             string text;
             try { text = Utf8.GetString(bytes); }
             catch (ArgumentException) { return (null, null, SaveError.InvalidEnvelope); }
-            if (!CanonicalJson.TryParse(text, out var env, out _) || env.Kind != DataKind.Object) return (null, null, SaveError.InvalidEnvelope);
+            if (!CanonicalJson.TryParse(text, EnvelopeLimits, out var env, out _) || env.Kind != DataKind.Object) return (null, null, SaveError.InvalidEnvelope);
 
             if (Str(env, "magic") != "HB-SAVE") return (null, null, SaveError.InvalidEnvelope);
             var fv = env.Get("formatVersion");
@@ -97,7 +112,7 @@ namespace HouseBuilder.Infrastructure.Persistence
             string worldText;
             try { worldText = Utf8.GetString(raw); }
             catch (ArgumentException) { return (null, null, SaveError.InvalidPayload); }
-            if (!CanonicalJson.TryParse(worldText, out var world, out _) || world.Kind != DataKind.Object) return (null, null, SaveError.InvalidPayload);
+            if (!CanonicalJson.TryParse(worldText, WorldLimits, out var world, out _) || world.Kind != DataKind.Object) return (null, null, SaveError.InvalidPayload);
             if (Str(world, "worldId") != worldId || Str(world, "modeId") != modeId ||
                 !TryU64(Str(world, "revision"), out ulong wr) || wr != revision)
                 return (null, null, SaveError.IdentityMismatch);

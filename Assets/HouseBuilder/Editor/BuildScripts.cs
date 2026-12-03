@@ -97,12 +97,22 @@ namespace HouseBuilder.Editor
         public static void EnsureBootSmoke()
         {
             var scene = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Single);
-            if (UnityEngine.Object.FindAnyObjectByType<HouseBuilder.Presentation.Unity.BootSmoke>() != null) return;
-            var go = new GameObject("BootSmoke");
-            go.AddComponent<HouseBuilder.Presentation.Unity.BootSmoke>();
+            bool changed = false;
+            if (UnityEngine.Object.FindAnyObjectByType<HouseBuilder.Presentation.Unity.BootSmoke>() == null)
+            {
+                new GameObject("BootSmoke").AddComponent<HouseBuilder.Presentation.Unity.BootSmoke>();
+                changed = true;
+                Debug.Log("[HB-BUILD] BootSmoke added to " + BootScenePath);
+            }
+            if (UnityEngine.Object.FindAnyObjectByType<HouseBuilder.Presentation.Unity.SaveCrashProbe>() == null)
+            {
+                new GameObject("SaveCrashProbe").AddComponent<HouseBuilder.Presentation.Unity.SaveCrashProbe>();
+                changed = true;
+                Debug.Log("[HB-BUILD] SaveCrashProbe added to " + BootScenePath);
+            }
+            if (!changed) return;
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[HB-BUILD] BootSmoke added to " + BootScenePath);
         }
 
         private static string OutputDirectory()

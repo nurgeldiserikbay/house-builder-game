@@ -282,6 +282,26 @@ namespace HouseBuilder.Core.Tests
             Assert.Equal("WRITER_BUSY", ex.Message);
         }
 
+        /// <summary>
+        /// A world of a few MB (chunked into strings below the 1 MiB string limit) must commit and reopen: the envelope's
+        /// base64 "payload" string is then larger than the default JsonLimits.MaxStringLength (found on device, IMP-03).
+        /// </summary>
+        [Theory]
+        [InlineData(100 * 1024)]
+        [InlineData(1024 * 1024)]
+        [InlineData(5 * 1024 * 1024)]
+        public void SAVE_LargeWorldCommitsAndReopens(int approxBytes)
+        {
+            var chunks = new List<DataValue>();
+            for (int left = approxBytes; left > 0; left -= 64 * 1024) chunks.Add(DataValue.Of(new string('x', Math.Min(64 * 1024, left))));
+            var world = WorldAt(1, 1).With("blob", DataValue.Array(chunks));
+            var (store, fs) = Fresh();
+            store.Commit(Id(1), world, "t", "0.1.0");
+            var opened = new SaveStore(fs, World).Open();
+            Assert.Equal(RecoveryKind.Committed, opened.Kind);
+            Assert.Equal(CanonicalJson.Sha256Hex(world), CanonicalJson.Sha256Hex(opened.World));
+        }
+
         private sealed class ReentrantFs : IDurableFiles
         {
             public Action OnWrite;
