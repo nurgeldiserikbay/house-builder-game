@@ -18,8 +18,8 @@ namespace HouseBuilder.Editor
     /// </summary>
     public static class BuildScripts
     {
-        /// <summary>Placeholder application id until the owner picks the real one.</summary>
-        public const string AndroidPackageName = "com.nurgeldi.housebuilder";
+        /// <summary>Application id chosen by the owner (2026-12-03).</summary>
+        public const string AndroidPackageName = "com.thelightcome.housebuilder";
         public const string BootScenePath = "Assets/HouseBuilder/Scenes/Boot.unity";
 
         [MenuItem("HouseBuilder/Build/Apply Android Player Settings")]

@@ -23,7 +23,7 @@
 - `Assets/HouseBuilder/Scenes/Boot.unity` — пустая сцена-заглушка (камера и свет).
 
 ## Ограничения и открытое
-- Package name `com.nurgeldi.housebuilder` — **заглушка**, нужен выбор владельца.
+- Package name: `com.thelightcome.housebuilder` — выбор владельца (2026-12-03). Первый APK собирался с заглушкой `com.nurgeldi.housebuilder`.
 - APK содержит только пустую сцену: доменный код в player не вызывается, поэтому IL2CPP stripping/AOT для S2/S3 ещё **не проверены**. Следующий шаг: player-сцена или PlayMode-тест, вызывающие canonical-векторы, реестр и SaveStore с файловым адаптером, затем запуск на устройстве.
 - Полный набор xUnit (94 теста) в Unity не перенесён; EditMode — smoke.
 - Лицензия в batchmode: в логе «LicensingClient has failed validation; ignoring», но entitlement разрешился. Для CI на Unity нужна отдельная лицензия (не коммитить).
