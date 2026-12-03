@@ -32,6 +32,12 @@ namespace HouseBuilder.Presentation.Unity
 
         private void Start()
         {
+            if (HbLaunchMode.Mode != HbLaunchMode.Smoke)
+            {
+                Debug.Log("[HB-SMOKE] skipped: launch mode=" + HbLaunchMode.Mode + " source=" + HbLaunchMode.Source);
+                enabled = false;
+                return;
+            }
             Log("START unity=" + Application.unityVersion + " platform=" + Application.platform +
                 " backend=" + ScriptingBackend() + " device=" + SystemInfo.deviceModel + " os=" + SystemInfo.operatingSystem);
             Run("geometry.room_4000x3000", Geometry);
