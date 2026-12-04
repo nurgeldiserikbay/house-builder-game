@@ -14,6 +14,7 @@ namespace HouseBuilder.Presentation.Unity
         public const string Smoke = "smoke";
         public const string Crash = "crash";
         public const string Timing = "timing";
+        public const string Mesh = "mesh";
 
         private static bool _loaded;
         private static string _mode = Smoke;
@@ -37,6 +38,13 @@ namespace HouseBuilder.Presentation.Unity
         }
 
         private static string _killMs;
+        private static string _scene;
+
+        /// <summary>Optional "hbscene" for mesh mode: "base" (default) or "stress".</summary>
+        public static string Scene
+        {
+            get { Load(); return _scene; }
+        }
 
         public static string Source { get; private set; } = "default";
 
@@ -57,6 +65,7 @@ namespace HouseBuilder.Presentation.Unity
                         _mode = mode.Trim().ToLowerInvariant();
                         _size = intent.Call<string>("getStringExtra", "hbsize");
                         _killMs = intent.Call<string>("getStringExtra", "hbkillms");
+                        _scene = intent.Call<string>("getStringExtra", "hbscene");
                         Source = "intent";
                         return;
                     }
@@ -77,6 +86,7 @@ namespace HouseBuilder.Presentation.Unity
                     {
                         _mode = parts[0].ToLowerInvariant();
                         if (parts.Length > 1) _size = parts[1];
+                        if (parts.Length > 1 && _mode == Mesh) _scene = parts[1];
                         Source = "file";
                     }
                 }
