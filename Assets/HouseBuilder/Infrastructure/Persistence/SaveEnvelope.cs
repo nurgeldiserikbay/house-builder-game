@@ -39,7 +39,10 @@ namespace HouseBuilder.Infrastructure.Persistence
     /// </summary>
     public static class SaveEnvelope
     {
-        public const int MaxPayloadBytes = 48 * 1024 * 1024;
+        /// <summary>Prototype ceilings from SECURITY.md (S3/S5): envelope 64 MiB, decoded payload 32 MiB, node budget 2 million.</summary>
+        public const int MaxEnvelopeBytes = 64 * 1024 * 1024;
+        public const int MaxPayloadBytes = 32 * 1024 * 1024;
+        public const int MaxWorldNodes = 2_000_000;
 
         /// <summary>
         /// The envelope carries the whole world as one base64 string, so its parse limits must follow MaxPayloadBytes,
@@ -48,17 +51,21 @@ namespace HouseBuilder.Infrastructure.Persistence
         private static readonly JsonLimits EnvelopeLimits = new JsonLimits
         {
             MaxDepth = 4,
-            MaxLength = MaxPayloadBytes * 2,
+            MaxLength = MaxEnvelopeBytes,
             MaxStringLength = (MaxPayloadBytes + 2) / 3 * 4,
             MaxMembers = 64,
         };
 
-        /// <summary>World payload: whole document up to MaxPayloadBytes; per-string and depth limits stay at defaults.</summary>
-        private static readonly JsonLimits WorldLimits = new JsonLimits { MaxLength = MaxPayloadBytes };
+        /// <summary>
+        /// World payload: document up to MaxPayloadBytes and up to MaxWorldNodes members+items in total. The general
+        /// 100k default rejected realistic stress-size worlds (~30k entities) on readback, i.e. made them unsavable.
+        /// </summary>
+        private static readonly JsonLimits WorldLimits = new JsonLimits { MaxLength = MaxPayloadBytes, MaxMembers = MaxWorldNodes };
 
         public static byte[] Encode(SaveIdentity id, DataValue world, string createdAt, string updatedAt, string appVersion)
         {
             byte[] raw = Utf8.GetBytes(CanonicalJson.Write(world));
+            if (raw.Length > MaxPayloadBytes) throw new InvalidOperationException(SaveError.TooLarge);
             var env = DataValue.Object(new[]
             {
                 M("magic", DataValue.Of("HB-SAVE")),
@@ -81,7 +88,7 @@ namespace HouseBuilder.Infrastructure.Persistence
         public static (DataValue world, SaveIdentity id, string error) Decode(byte[] bytes)
         {
             if (bytes == null) return (null, null, SaveError.InvalidEnvelope);
-            if (bytes.Length > MaxPayloadBytes * 2) return (null, null, SaveError.TooLarge);
+            if (bytes.Length > MaxEnvelopeBytes) return (null, null, SaveError.TooLarge);
             string text;
             try { text = Utf8.GetString(bytes); }
             catch (ArgumentException) { return (null, null, SaveError.InvalidEnvelope); }
