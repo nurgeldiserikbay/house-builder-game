@@ -114,12 +114,15 @@ namespace HouseBuilder.Infrastructure.Persistence
                 char target = _activeSlot == 'A' ? 'B' : 'A';
                 ulong gen = checked(_highestGeneration + 1);
                 byte[] env = SaveEnvelope.Encode(id, world, timestamp, timestamp, appVersion);
+                string envSha = SaveEnvelope.Sha256Hex(env);
                 _files.Write(SlotFile(target), env);
                 _files.Flush(SlotFile(target));
+                // Readback: byte-for-byte equality with what Encode produced. Encode output is valid by construction,
+                // so re-decoding (base64 + JSON parse of the whole world) is not repeated here; Open still fully verifies.
                 byte[] back = _files.Read(SlotFile(target));
-                if (back == null || SaveEnvelope.Sha256Hex(back) != SaveEnvelope.Sha256Hex(env) || SaveEnvelope.Decode(back).error != null)
+                if (!BytesEqual(back, env))
                     throw new InvalidOperationException("STORAGE_FAILED: readback mismatch");
-                var marker = new CommitMarker(_worldId, gen, id.Revision, target, SaveEnvelope.Sha256Hex(env));
+                var marker = new CommitMarker(_worldId, gen, id.Revision, target, envSha);
                 _files.Write(MarkerFile(target), marker.Encode());
                 _files.Flush(MarkerFile(target)); // durability point of the commit
                 _highestGeneration = gen;
@@ -130,6 +133,13 @@ namespace HouseBuilder.Infrastructure.Persistence
             {
                 _writerBusy = false;
             }
+        }
+
+        private static bool BytesEqual(byte[] a, byte[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
         }
 
         private byte[] SafeRead(string name)

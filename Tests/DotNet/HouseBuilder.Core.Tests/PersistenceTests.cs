@@ -302,6 +302,73 @@ namespace HouseBuilder.Core.Tests
             Assert.Equal(CanonicalJson.Sha256Hex(world), CanonicalJson.Sha256Hex(opened.World));
         }
 
+        /// <summary>
+        /// Stress-shaped world (PERFORMANCE.md stress fixture scale: tens of thousands of small entities). Its node count
+        /// exceeds the general 100k JsonLimits default; it must still commit and reopen (node budget 2M, SECURITY.md).
+        /// </summary>
+        [Fact]
+        public void SAVE_StressShapedWorldWithManyNodesCommitsAndReopens()
+        {
+            var ents = new List<DataValue>();
+            for (int i = 0; i < 30_000; i++)
+                ents.Add(DataValue.Object(new[]
+                {
+                    new KeyValuePair<string, DataValue>("id", DataValue.Of("ent-" + i)),
+                    new KeyValuePair<string, DataValue>("a", DataValue.Array(new[] { DataValue.Of(i * 250L), DataValue.Of(0L) })),
+                    new KeyValuePair<string, DataValue>("b", DataValue.Array(new[] { DataValue.Of(i * 250L + 3000), DataValue.Of(0L) })),
+                }));
+            var world = WorldAt(1, 1).With("entities", DataValue.Array(ents));
+            var (store, fs) = Fresh();
+            store.Commit(Id(1), world, "t", "0.1.0");
+            var opened = new SaveStore(fs, World).Open();
+            Assert.Equal(RecoveryKind.Committed, opened.Kind);
+            Assert.Equal(CanonicalJson.Sha256Hex(world), CanonicalJson.Sha256Hex(opened.World));
+        }
+
+        [Fact]
+        public void SAVE_PayloadOverCeilingIsRejectedBeforeAnyWrite()
+        {
+            var chunks = new List<DataValue>();
+            for (long left = SaveEnvelope.MaxPayloadBytes + 1024; left > 0; left -= 512 * 1024) chunks.Add(DataValue.Of(new string('x', 512 * 1024)));
+            var (store, fs) = Fresh();
+            int opsBefore = fs.Ops;
+            var ex = Assert.Throws<InvalidOperationException>(() => store.Commit(Id(1), WorldAt(1, 1).With("blob", DataValue.Array(chunks)), "t", "0.1.0"));
+            Assert.Equal(SaveError.TooLarge, ex.Message);
+            Assert.Equal(opsBefore, fs.Ops);
+            Assert.Equal(RecoveryKind.RecoveryNone, new SaveStore(fs, World).Open().Kind);
+        }
+
+        [Fact]
+        public void SAVE_ReadbackThatDiffersFromWrittenBytesFailsCommitAndKeepsOldRevision()
+        {
+            var (store, fs) = Fresh();
+            store.Commit(Id(1), WorldAt(1, 10), "t", "0.1.0");
+            var bad = new CorruptingFs(fs);
+            var store2 = new SaveStore(bad, World);
+            Assert.Equal(RecoveryKind.Committed, store2.Open().Kind);
+            bad.CorruptReads = true;
+            var ex = Assert.Throws<InvalidOperationException>(() => store2.Commit(Id(2), WorldAt(2, 20), "t", "0.1.0"));
+            Assert.StartsWith("STORAGE_FAILED", ex.Message);
+            var reopened = new SaveStore(fs, World).Open();
+            Assert.Equal(RecoveryKind.Committed, reopened.Kind);
+            Assert.Equal("1", reopened.World.Get("revision").String);
+        }
+
+        private sealed class CorruptingFs : IDurableFiles
+        {
+            private readonly IDurableFiles _inner;
+            public bool CorruptReads;
+            public CorruptingFs(IDurableFiles inner) { _inner = inner; }
+            public byte[] Read(string name)
+            {
+                var b = _inner.Read(name);
+                if (CorruptReads && b != null && b.Length > 10 && name.EndsWith(".hbsave")) { b = (byte[])b.Clone(); b[b.Length / 2] ^= 0x01; }
+                return b;
+            }
+            public void Write(string name, byte[] bytes) => _inner.Write(name, bytes);
+            public void Flush(string name) => _inner.Flush(name);
+        }
+
         private sealed class ReentrantFs : IDurableFiles
         {
             public Action OnWrite;
