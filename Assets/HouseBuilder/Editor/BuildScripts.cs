@@ -116,6 +116,12 @@ namespace HouseBuilder.Editor
                 changed = true;
                 Debug.Log("[HB-BUILD] MeshProbe added to " + BootScenePath);
             }
+            if (UnityEngine.Object.FindAnyObjectByType<HouseBuilder.Presentation.Unity.StartMenu>() == null)
+            {
+                new GameObject("StartMenu").AddComponent<HouseBuilder.Presentation.Unity.StartMenu>();
+                changed = true;
+                Debug.Log("[HB-BUILD] StartMenu added to " + BootScenePath);
+            }
             EnsureMeshMaterials();
             if (!changed) return;
             EditorSceneManager.MarkSceneDirty(scene);
