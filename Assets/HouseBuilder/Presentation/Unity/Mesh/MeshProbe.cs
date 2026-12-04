@@ -165,11 +165,20 @@ namespace HouseBuilder.Presentation.Unity.Mesh
             _center = new Vector3(maxX * MmToM / 2f, 0f, maxZ * MmToM / 2f);
             _target = _center;
             _extentM = Mathf.Max(maxX, maxZ) * MmToM;
-            _distance = _extentM * 1.25f;
+            // Portrait screens are narrow: back the camera off so the whole house fits horizontally.
+            _distance = _extentM * 1.25f / Mathf.Clamp(_cam.aspect * 1.3f, 0.5f, 1f);
             ApplyCamera();
             UpdateCutaway();
             yield return null;
             yield return null;
+
+            if (HbLaunchMode.FromMenu)
+            {
+                // Opened from the start menu: hand the camera to the user right away (no orbit, no measurement).
+                Log("DONE scene=" + _scene + " interactive=menu");
+                _interactive = true;
+                yield break;
+            }
 
             // ---- raycast correctness ----
             RaycastCheck(200);
@@ -426,12 +435,19 @@ namespace HouseBuilder.Presentation.Unity.Mesh
         private Vector3 _dragStartWorld;
         private float _prevPinch, _prevAngle;
         private Vector2 _prevMid;
+        private bool _ignoreGesture;
 
         private void Update()
         {
             if (!_active) return;
             _fps = Mathf.Lerp(_fps, 1f / Mathf.Max(1e-4f, Time.unscaledDeltaTime), 0.05f);
             if (!_interactive) return;
+
+            // A gesture that starts on the "Меню" button belongs to the button only.
+            if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
+                _ignoreGesture = Input.touchCount == 1 && StartMenu.IsOnMenuButton(Input.GetTouch(0).position);
+            if (Input.touchCount == 0) { _ignoreGesture = false; return; }
+            if (_ignoreGesture) return;
 
             if (Input.touchCount == 1)
             {
@@ -584,17 +600,34 @@ namespace HouseBuilder.Presentation.Unity.Mesh
         // ---------- HUD ----------
 
         private GUIStyle _style;
+        private GUIStyle _hint;
 
         private void OnGUI()
         {
             if (!_active) return;
-            if (_style == null) _style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 70), wordWrap = true };
-            GUILayout.BeginArea(new Rect(20, 40, Screen.width - 40, Screen.height - 60));
-            GUILayout.Label("HB MESH " + _scene + (_interactive ? " (interactive)" : " (measuring...)") + "  fps " + F(_fps), _style);
-            if (_selectedInfo.Length > 0) GUILayout.Label("Selected: " + _selectedInfo, _style);
+            if (_style == null)
+            {
+                _style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Mathf.Min(Screen.width, Screen.height) / 45), wordWrap = true };
+                _hint = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(20, Mathf.Min(Screen.width, Screen.height) / 30), wordWrap = true };
+            }
+            if (!_interactive)
+            {
+                // Automated measurement (or building): full log overlay.
+                GUILayout.BeginArea(new Rect(20, 40, Screen.width - 40, Screen.height - 60));
+                GUILayout.Label("HB MESH " + _scene + " (measuring...)  fps " + F(_fps), _style);
+                foreach (var l in _log) GUILayout.Label(l, _style);
+                GUILayout.EndArea();
+                return;
+            }
+            // Interactive: compact hint only; the measurement log stays in logcat.
+            var menu = StartMenu.MenuButtonRect();
+            GUILayout.BeginArea(new Rect(30, 30, menu.x - 60, Screen.height - 60));
+            GUILayout.Label("Тап — выбрать, протяжка — стена, щипок — зум, два пальца — вращение", _hint);
+            if (_selectedInfo.Length > 0) GUILayout.Label("Выбрано: " + _selectedInfo, _style);
             if (_previewInfo.Length > 0) GUILayout.Label(_previewInfo, _style);
-            foreach (var l in _log) GUILayout.Label(l, _style);
+            GUILayout.Label("fps " + F(_fps), _style);
             GUILayout.EndArea();
+            StartMenu.DrawMenuButton();
         }
     }
 }

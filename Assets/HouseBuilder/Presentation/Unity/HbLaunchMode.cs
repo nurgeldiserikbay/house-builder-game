@@ -7,7 +7,9 @@ namespace HouseBuilder.Presentation.Unity
     /// <summary>
     /// Test launch options for development builds (IMP-03 / IMP-07 device runs). Read from the Android intent string
     /// extras ("hbmode", "hbsize") or, as a fallback, from persistentDataPath/hb-mode.txt ("mode[ size]").
-    /// No extras and no file → "smoke" (BootSmoke). Production flows must not depend on this.
+    /// No extras and no file → "menu" (StartMenu, launched from the app icon); scripts pass hbmode explicitly
+    /// (smoke / crash / timing / mesh). The menu switches mode in-process via <see cref="Select"/> and reloads the scene.
+    /// Production flows must not depend on this.
     /// </summary>
     public static class HbLaunchMode
     {
@@ -15,9 +17,10 @@ namespace HouseBuilder.Presentation.Unity
         public const string Crash = "crash";
         public const string Timing = "timing";
         public const string Mesh = "mesh";
+        public const string Menu = "menu";
 
         private static bool _loaded;
-        private static string _mode = Smoke;
+        private static string _mode = Menu;
         private static string _size;
 
         public static string Mode
@@ -47,6 +50,28 @@ namespace HouseBuilder.Presentation.Unity
         }
 
         public static string Source { get; private set; } = "default";
+
+        /// <summary>True when the current mode was chosen in the start menu (interactive use, no automated measurement).</summary>
+        public static bool FromMenu => Source == "menu";
+
+        /// <summary>Switch mode in-process (start menu / back-to-menu button). Callers reload the Boot scene afterwards.</summary>
+        public static void Select(string mode, string scene)
+        {
+            _loaded = true;
+            _mode = mode;
+            _scene = scene;
+            _size = null;
+            _killMs = null;
+            Source = "menu";
+            Debug.Log("[HB-MODE] selected mode=" + mode + (scene != null ? " scene=" + scene : "") + " source=menu");
+        }
+
+        /// <summary>Back to the start menu: select "menu" and reload the active scene so every probe re-reads the mode.</summary>
+        public static void BackToMenu()
+        {
+            Select(Menu, null);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
 
         private static void Load()
         {

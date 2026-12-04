@@ -351,6 +351,7 @@ namespace HouseBuilder.Presentation.Unity
             GUILayout.Label(_done ? (_fail == 0 ? "HB SMOKE: ALL PASS" : "HB SMOKE: FAILURES") : "HB SMOKE: running", _style);
             foreach (var l in _lines) GUILayout.Label(l, _style);
             GUILayout.EndArea();
+            if (HbLaunchMode.FromMenu) StartMenu.DrawMenuButton();
         }
     }
 }
