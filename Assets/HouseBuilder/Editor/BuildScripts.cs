@@ -110,9 +110,38 @@ namespace HouseBuilder.Editor
                 changed = true;
                 Debug.Log("[HB-BUILD] SaveCrashProbe added to " + BootScenePath);
             }
+            if (UnityEngine.Object.FindAnyObjectByType<HouseBuilder.Presentation.Unity.Mesh.MeshProbe>() == null)
+            {
+                new GameObject("MeshProbe").AddComponent<HouseBuilder.Presentation.Unity.Mesh.MeshProbe>();
+                changed = true;
+                Debug.Log("[HB-BUILD] MeshProbe added to " + BootScenePath);
+            }
+            EnsureMeshMaterials();
             if (!changed) return;
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        private const string MeshMaterialDir = "Assets/HouseBuilder/Presentation/Unity/Resources/HbMesh";
+
+        /// <summary>IMP-04 prototype materials (Standard shader, loaded via Resources so the shader is included in the build).</summary>
+        public static void EnsureMeshMaterials()
+        {
+            Directory.CreateDirectory(MeshMaterialDir);
+            EnsureMaterial("Wall", new Color(0.86f, 0.86f, 0.84f));
+            EnsureMaterial("Floor", new Color(0.93f, 0.89f, 0.80f));
+            EnsureMaterial("Selected", new Color(1.00f, 0.55f, 0.10f));
+            EnsureMaterial("Preview", new Color(0.20f, 0.80f, 0.30f));
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void EnsureMaterial(string name, Color color)
+        {
+            string path = MeshMaterialDir + "/" + name + ".mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+            var mat = new Material(Shader.Find("Standard")) { color = color };
+            AssetDatabase.CreateAsset(mat, path);
+            Debug.Log("[HB-BUILD] material created " + path);
         }
 
         private static string OutputDirectory()
