@@ -57,6 +57,7 @@ namespace HouseBuilder.Infrastructure.Persistence
         private SaveStore _store;
         private OpenResult _opened;
         private bool _writable;
+        private ulong? _head;
 
         /// <param name="clock">UTC timestamp for envelope metadata only; never used by domain logic (SAVE-02).</param>
         public ProjectRepository(IDurableFiles files, EntityId worldId, Func<string> clock, string appVersion)
@@ -72,6 +73,7 @@ namespace HouseBuilder.Infrastructure.Persistence
             _store = new SaveStore(_files, _worldId);
             _opened = _store.Open();
             _writable = false;
+            _head = null;
             var problems = new List<string>();
             if (_opened.Error != null) problems.Add(_opened.Error);
 
@@ -93,6 +95,7 @@ namespace HouseBuilder.Infrastructure.Persistence
                 problems.Add(SaveError.IdentityMismatch);
             foreach (var v in WorldInvariants.Check(state)) problems.Add(v.Code);
 
+            if (problems.Count == 0) _head = state.Revision;
             if (_opened.ReadOnly || problems.Count > 0) return new ProjectOpenResult(ProjectOpenStatus.ReadOnly, state, problems);
             if (_opened.Kind == RecoveryKind.RecoveryWithBackup) return new ProjectOpenResult(ProjectOpenStatus.BackupOffered, state, problems);
             _writable = true;
@@ -122,6 +125,41 @@ namespace HouseBuilder.Infrastructure.Persistence
             return Write(proposed);
         }
 
+        /// <summary>File that keeps the pre-migration bytes of revision <paramref name="revision"/> (SAVE-06).</summary>
+        public static string MigrationBackupFile(ulong revision) => "premigration-r" + DecimalText.Format(revision) + ".json";
+
+        /// <summary>
+        /// SAVE-06: commit a migrated copy (from ProjectMigration) of the open project. The original bytes are first
+        /// written to <see cref="MigrationBackupFile"/>, flushed and read back; only then is the copy committed as the
+        /// next revision. Any failure before the commit marker write leaves the original as the committed snapshot.
+        /// </summary>
+        public StoreOutcome CommitMigration(ProjectState original, ProjectState migrated)
+        {
+            if (!_writable || original == null || migrated == null || _head != original.Revision) return StoreOutcome.DefiniteFailure;
+            if (original.WorldId.ToString() != _worldId || migrated.WorldId != original.WorldId || migrated.ModeId != original.ModeId)
+                return StoreOutcome.DefiniteFailure;
+            if (original.Revision == ulong.MaxValue || migrated.Revision != original.Revision + 1) return StoreOutcome.DefiniteFailure;
+            if (WorldInvariants.Check(migrated).Count > 0) return StoreOutcome.DefiniteFailure;
+
+            string name = MigrationBackupFile(original.Revision);
+            var bytes = System.Text.Encoding.UTF8.GetBytes(original.ToCanonicalJson());
+            try
+            {
+                _files.Write(name, bytes);
+                _files.Flush(name);
+                var back = _files.Read(name);
+                if (back == null || !System.Linq.Enumerable.SequenceEqual(back, bytes)) return StoreOutcome.DefiniteFailure;
+            }
+            catch (Exception)
+            {
+                return StoreOutcome.DefiniteFailure;
+            }
+            return Write(migrated);
+        }
+
+        /// <summary>Bytes kept by <see cref="CommitMigration"/>, or null.</summary>
+        public byte[] ReadMigrationBackup(ulong revision) => _files.Read(MigrationBackupFile(revision));
+
         /// <summary>After an unknown outcome: re-read what is actually durable. Feed Ready state to CommandCoordinator.Recover.</summary>
         public ProjectOpenResult Reopen() => Open();
 
@@ -131,6 +169,7 @@ namespace HouseBuilder.Infrastructure.Persistence
             try
             {
                 _store.Commit(new SaveIdentity(_worldId, state.ModeId, state.Revision), state.Data, _clock(), _appVersion);
+                _head = state.Revision;
                 return StoreOutcome.Durable;
             }
             catch (Exception)
@@ -138,6 +177,7 @@ namespace HouseBuilder.Infrastructure.Persistence
                 // Before the marker write began, the active slot and marker are untouched: the old revision stands.
                 if (!_files.MarkerWriteStarted) return StoreOutcome.DefiniteFailure;
                 _writable = false;
+                _head = null;
                 return StoreOutcome.Unknown;
             }
         }
