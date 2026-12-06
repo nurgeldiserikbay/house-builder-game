@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HouseBuilder.Core.Application;
 using HouseBuilder.Core.Contracts.Data;
+using HouseBuilder.Core.Contracts.Modules;
 using HouseBuilder.Core.World.Geometry;
 using HouseBuilder.Core.World.Model;
 
@@ -29,6 +30,22 @@ namespace HouseBuilder.Modules.Construction.Domain
 
         internal static RecordChange Change(Scene scene, EntityId id, DataValue before, DataValue after) =>
             new RecordChange(scene.ScopeId, ModuleId, ChangeSet.EntitiesCollection, id, before, after);
+    }
+
+    /// <summary>
+    /// Module descriptor for the composition root (IMP-10): manifest + planners + rules. Construction owns no component
+    /// types yet; walls and nodes are core world entities.
+    /// </summary>
+    public sealed class ConstructionGameModule : ICommandModule
+    {
+        public const string Version = "1.0.0";
+
+        public ModuleManifest Manifest { get; } = new ModuleManifest(ConstructionModule.ModuleId, Version, "^1.0.0",
+            commandTypes: new[] { ConstructionModule.BuildWall, ConstructionModule.RemoveElement });
+
+        public IReadOnlyList<IComponentCodec> Codecs { get; } = new IComponentCodec[0];
+        public IReadOnlyList<ICommandPlanner> Planners { get; } = ConstructionModule.Planners();
+        public IReadOnlyList<IProjectRule> Rules { get; } = ConstructionModule.Rules();
     }
 
     /// <summary>
