@@ -4,7 +4,9 @@
   "mirroredFiles": [
     "fixtures/geometry/topology.v1.json",
     "fixtures/geometry/structures.v1.json",
-    "fixtures/persistence/recovery.v1.json"
+    "fixtures/persistence/recovery.v1.json",
+    "fixtures/schema/world-empty.valid.json",
+    "fixtures/schema/world-dangling-owner.domain-invalid.json"
   ],
   "mirrorRoot": "Fixtures/docs"
 }

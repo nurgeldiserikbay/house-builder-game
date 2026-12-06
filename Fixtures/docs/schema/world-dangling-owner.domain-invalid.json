@@ -1,0 +1,62 @@
+{
+  "worldId": "00000000-0000-4000-8000-000000000001",
+  "schemaVersion": 1,
+  "revision": "0",
+  "modeId": "creative",
+  "catalogLock": [],
+  "scene": {
+    "worldId": "00000000-0000-4000-8000-000000000001",
+    "entities": [
+      {
+        "entityId": "00000000-0000-4000-8000-000000000002",
+        "kind": "property",
+        "ownerId": "00000000-0000-4000-8000-000000000001",
+        "origin": {
+          "xMm": "0",
+          "yMm": "0",
+          "zMm": "0"
+        },
+        "boundaryPolygon": [
+          {
+            "xMm": "0",
+            "zMm": "0"
+          },
+          {
+            "xMm": "8000",
+            "zMm": "0"
+          },
+          {
+            "xMm": "8000",
+            "zMm": "8000"
+          },
+          {
+            "xMm": "0",
+            "zMm": "8000"
+          }
+        ],
+        "terrainId": "00000000-0000-4000-8000-000000000003",
+        "components": []
+      },
+      {
+        "entityId": "00000000-0000-4000-8000-000000000003",
+        "kind": "terrain",
+        "ownerId": "00000000-0000-4000-8000-000000000099",
+        "baseElevationMm": "0",
+        "components": []
+      }
+    ],
+    "inventory": [],
+    "wallets": [],
+    "moduleStates": []
+  },
+  "orders": [],
+  "questStates": [],
+  "rewardClaims": [],
+  "dedupFloorRevision": "0",
+  "appliedCommands": [],
+  "ledger": [],
+  "undoHistory": [],
+  "redoHistory": [],
+  "moduleManifest": [],
+  "unlocks": []
+}

@@ -10,12 +10,17 @@ Unity-клиент House Builder. Спецификации, схемы и эта
 ## Структура
 ```
 Assets/HouseBuilder/Core/World/Geometry   pure C# геометрия (IMP-01 / S1)
+Assets/HouseBuilder/Core/World/Model      модель мира: стабильные ID, codec world-state, инварианты (IMP-08 / R2)
+Assets/HouseBuilder/Core/Contracts        canonical JSON, реестр модулей, кодеки (IMP-02 / S2)
+Assets/HouseBuilder/Modules/Economy       экономика (IMP-06 / S6)
+Assets/HouseBuilder/Infrastructure        сохранения A/B (IMP-03 / S3)
+Assets/HouseBuilder/Presentation/Unity    Unity-адаптеры, dev-режимы, меши (IMP-04 / S4, IMP-07)
 Fixtures/docs/                            зеркало fixtures из docs по закреплённому SHA
 Tests/DotNet/                             xUnit тесты домена (не заменяют EditMode/PlayMode/device)
 Docs/Decisions/                           результаты spikes R1, черновики ADR
 tools/verify_docs_pin.py                  проверка зеркала против docs SHA
 ```
-Unity-проект (Packages, ProjectSettings, .meta, EditMode/PlayMode тесты) создаётся в IMP-07 в Editor 6000.6.8f1; до этого `.meta` файлы не коммитятся вручную.
+Unity-проект (Packages, ProjectSettings, EditMode-тесты) создан в IMP-07. Как всё устроено и почему — обзор архитектуры в docs: [OVERVIEW.md](https://github.com/nurgeldiserikbay/house-builder-docs/blob/main/docs/OVERVIEW.md).
 
 ## Запуск тестов
 ```

@@ -44,3 +44,7 @@ jobs:
         run: |
           python tools/gen_canonical_vectors.py
           git diff --exit-code Fixtures/game/canonical-json.v1.json
+      - name: Deterministic entity ID vectors reproduce from the Python reference (WM-09, OD-05)
+        run: |
+          python tools/gen_entity_id_vectors.py
+          git diff --exit-code Fixtures/game/entity-ids.v1.json
