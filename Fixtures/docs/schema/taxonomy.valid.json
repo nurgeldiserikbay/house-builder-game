@@ -1,0 +1,19 @@
+{
+  "categories": [
+    {
+      "categoryId": "furniture.root",
+      "localizationKey": "category.furniture",
+      "sortOrder": 0,
+      "tags": []
+    },
+    {
+      "categoryId": "furniture.chairs",
+      "parentId": "furniture.root",
+      "localizationKey": "category.chairs",
+      "sortOrder": 10,
+      "tags": [
+        "indoor"
+      ]
+    }
+  ]
+}
