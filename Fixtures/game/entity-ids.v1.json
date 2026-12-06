@@ -1,0 +1,52 @@
+{
+  "profile": "hb-entity-id-1",
+  "namespace": "b0b05bec-6b71-5f54-a0fe-3098988edbbc",
+  "rule": "uuid5(namespace, utf8(commandId + '/' + allocationKey))",
+  "vectors": [
+    {
+      "commandId": "00000000-0000-4000-8000-000000000001",
+      "allocationKey": "wall/0",
+      "entityId": "41fe7c98-3d4c-5d9e-b547-9edfa7394c4f"
+    },
+    {
+      "commandId": "00000000-0000-4000-8000-000000000001",
+      "allocationKey": "wall/0/start",
+      "entityId": "deb42129-cee8-592b-b6e1-4e4d6399caa7"
+    },
+    {
+      "commandId": "00000000-0000-4000-8000-000000000001",
+      "allocationKey": "wall/0/end",
+      "entityId": "76a1bf77-0efe-5311-81ac-943ea29b71d3"
+    },
+    {
+      "commandId": "00000000-0000-4000-8000-000000000001",
+      "allocationKey": "wall/1",
+      "entityId": "df8d8470-e97a-5999-a2d6-fb11ead3faba"
+    },
+    {
+      "commandId": "ffffffff-ffff-4fff-bfff-ffffffffffff",
+      "allocationKey": "wall/0",
+      "entityId": "e6770bc8-1f62-5306-b178-eb1bef6ca803"
+    },
+    {
+      "commandId": "3f1c2a9e-7b44-4c1d-9e0f-5a6b7c8d9e0f",
+      "allocationKey": "split/7f/tail",
+      "entityId": "13774979-8621-5f36-87af-778bb8661ecd"
+    },
+    {
+      "commandId": "3f1c2a9e-7b44-4c1d-9e0f-5a6b7c8d9e0f",
+      "allocationKey": "комната/1",
+      "entityId": "56487395-a99c-5ced-8668-25c7b9ad9ee4"
+    },
+    {
+      "commandId": "3f1c2a9e-7b44-4c1d-9e0f-5a6b7c8d9e0f",
+      "allocationKey": "emoji/🏠",
+      "entityId": "438763fd-dc67-5439-b26e-3b1d22607073"
+    },
+    {
+      "commandId": "3f1c2a9e-7b44-4c1d-9e0f-5a6b7c8d9e0f",
+      "allocationKey": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      "entityId": "d0105a6a-7f31-508c-968e-d6d7342b54dc"
+    }
+  ]
+}

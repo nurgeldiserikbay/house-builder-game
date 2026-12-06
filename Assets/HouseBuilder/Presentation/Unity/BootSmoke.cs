@@ -7,6 +7,7 @@ using System.Text;
 using HouseBuilder.Core.Contracts.Data;
 using HouseBuilder.Core.Contracts.Modules;
 using HouseBuilder.Core.World.Geometry;
+using HouseBuilder.Core.World.Model;
 using HouseBuilder.Infrastructure.Persistence;
 using HouseBuilder.Modules.Economy.Domain;
 using UnityEngine;
@@ -45,6 +46,7 @@ namespace HouseBuilder.Presentation.Unity
             Run("canonical_json.vectors", CanonicalVectors);
             Run("economy.purchase_reconciles", Economy);
             Run("modules.registry_build", Registry);
+            Run("world.model_ids_invariants", WorldModel);
             Run("save.memory_roundtrip", SaveMemory);
             Run("save.file_roundtrip_and_timing", SaveFile);
             _done = true;
@@ -107,6 +109,40 @@ namespace HouseBuilder.Presentation.Unity
             if (rooms.Count != 1) return Fail("rooms=" + rooms.Count);
             if (rooms[0].NetAreaMm2 != 12_000_000L) return Fail("area=" + rooms[0].NetAreaMm2);
             return "rooms=1 areaMm2=" + rooms[0].NetAreaMm2;
+        }
+
+        /// <summary>IMP-08: deterministic ID (UUIDv5/SHA-1 under IL2CPP), world decode, invariants, rooms from stored walls.</summary>
+        private static string WorldModel()
+        {
+            var id = DeterministicIds.Derive(EntityId.Parse("00000000-0000-4000-8000-000000000001"), "wall/0");
+            if (id.ToString() != "41fe7c98-3d4c-5d9e-b547-9edfa7394c4f") return Fail("derivedId=" + id);
+
+            string N(int n) => "00000000-0000-4000-8000-" + n.ToString("x12");
+            string Node(int n, long x, long z) =>
+                "{\"entityId\":\"" + N(n) + "\",\"kind\":\"wallNode\",\"ownerId\":\"" + N(5) + "\",\"xMm\":\"" + x + "\",\"zMm\":\"" + z + "\",\"components\":[]}";
+            string Seg(int n, int a, int b) =>
+                "{\"entityId\":\"" + N(n) + "\",\"kind\":\"wallSegment\",\"ownerId\":\"" + N(5) + "\",\"startNodeId\":\"" + N(a) + "\",\"endNodeId\":\"" + N(b) +
+                "\",\"thicknessMm\":\"200\",\"heightMm\":\"2700\",\"definitionRef\":{\"id\":\"core.wall.basic\",\"version\":1},\"components\":[]}";
+            string entities = string.Join(",", new[]
+            {
+                "{\"entityId\":\"" + N(2) + "\",\"kind\":\"property\",\"ownerId\":\"" + N(1) + "\",\"terrainId\":\"" + N(3) + "\",\"components\":[]}",
+                "{\"entityId\":\"" + N(3) + "\",\"kind\":\"terrain\",\"ownerId\":\"" + N(2) + "\",\"components\":[]}",
+                "{\"entityId\":\"" + N(4) + "\",\"kind\":\"building\",\"ownerId\":\"" + N(2) + "\",\"components\":[]}",
+                "{\"entityId\":\"" + N(5) + "\",\"kind\":\"level\",\"ownerId\":\"" + N(4) + "\",\"components\":[]}",
+                Node(10, 0, 0), Node(11, 4000, 0), Node(12, 4000, 3000), Node(13, 0, 3000),
+                Seg(20, 10, 11), Seg(21, 11, 12), Seg(22, 12, 13), Seg(23, 13, 10),
+            });
+            string json = "{\"worldId\":\"" + N(1) + "\",\"schemaVersion\":1,\"revision\":\"3\",\"dedupFloorRevision\":\"0\",\"modeId\":\"creative\"," +
+                          "\"scene\":{\"worldId\":\"" + N(1) + "\",\"entities\":[" + entities + "],\"inventory\":[]},\"orders\":[]}";
+            var decoded = ProjectStateCodec.Parse(json);
+            if (!decoded.IsOk) return Fail("decode " + decoded.Error);
+            var violations = WorldInvariants.Check(decoded.Value);
+            if (violations.Count != 0) return Fail("invariants " + violations[0]);
+            var rooms = LevelTopology.Build(new WorldIndex(decoded.Value.Scene), EntityId.Parse(N(5)), GeometryProfile.Default);
+            if (!rooms.IsOk || rooms.Value.Rooms.Count != 1 || rooms.Value.Rooms[0].NetAreaMm2 != 12_000_000L) return Fail("rooms");
+            var again = ProjectStateCodec.Parse(decoded.Value.ToCanonicalJson());
+            if (!again.IsOk || again.Value.ToCanonicalJson() != decoded.Value.ToCanonicalJson()) return Fail("roundtrip");
+            return "id=" + id + " entities=" + decoded.Value.Scene.Entities.Count + " rooms=1";
         }
 
         private static string Sha256Of(string s)

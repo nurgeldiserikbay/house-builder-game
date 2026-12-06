@@ -18,6 +18,15 @@ namespace HouseBuilder.Core.Tests
             return dir.FullName;
         }
 
+        /// <summary>Text of a file under the repository root, e.g. Text("Fixtures", "docs", "schema", "x.json").</summary>
+        public static string Text(params string[] parts)
+        {
+            var all = new string[parts.Length + 1];
+            all[0] = Root();
+            Array.Copy(parts, 0, all, 1, parts.Length);
+            return File.ReadAllText(Path.Combine(all));
+        }
+
         public static JsonElement Case(string file, string id)
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "Fixtures", "docs", "geometry", file)));
