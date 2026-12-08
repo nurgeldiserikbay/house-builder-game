@@ -174,7 +174,7 @@ namespace HouseBuilder.Core.Tests
             Assert.Equal(MigrationStatus.Migrated, result.Status);
             Assert.Equal(2, result.MigratedEnvelopes);
             Assert.Equal(originalJson, original.ToCanonicalJson()); // original untouched
-            Assert.Equal(8UL, result.State.Revision);
+            Assert.Equal(7UL, result.State.Revision); // SAVE-T24: same revision, new generation
             Assert.Equal(original.Scene.Entities.Select(e => e.Id), result.State.Scene.Entities.Select(e => e.Id));
             var env = ComponentEnvelope.FromData(Components(result.State, Terr).Items.Single());
             Assert.Equal(2, env.SchemaVersion);
@@ -514,7 +514,7 @@ namespace HouseBuilder.Core.Tests
 
             var reopened = repo.Reopen();
             Assert.Equal(ProjectOpenStatus.Ready, reopened.Status);
-            Assert.Equal(1UL, reopened.State.Revision);
+            Assert.Equal(0UL, reopened.State.Revision);
             Assert.Equal(migration.State.ToCanonicalJson(), reopened.State.ToCanonicalJson());
         }
 
@@ -533,16 +533,17 @@ namespace HouseBuilder.Core.Tests
         }
 
         [Fact]
-        public void MigrationCommitRequiresTheOpenHeadAndNextRevision()
+        public void MigrationCommitRequiresTheOpenHeadAndSameRevision()
         {
             var (repo, _, _) = SavedOldProject();
             var opened = repo.Open();
             var migration = ProjectMigration.Run(opened.State, Registry(new PaintModule(2)));
-            // Not the open head (revision 7 vs 0).
+            // Not the open head (another world snapshot).
             var other = World(WorldJson(terrainComponents: "[" + Env(PaintType, 1, OldPaint) + "]"));
             Assert.Equal(StoreOutcome.DefiniteFailure, repo.CommitMigration(other, ProjectMigration.Run(other, Registry(new PaintModule(2))).State));
-            // Same revision instead of the next one.
-            Assert.Equal(StoreOutcome.DefiniteFailure, repo.CommitMigration(opened.State, opened.State));
+            // A copy with a different revision is not a migration.
+            var bumped = ProjectStateCodec.Decode(migration.State.Data.With("revision", DataValue.Of("1"))).Value;
+            Assert.Equal(StoreOutcome.DefiniteFailure, repo.CommitMigration(opened.State, bumped));
             Assert.Null(repo.ReadMigrationBackup(0));
             Assert.Equal(StoreOutcome.Durable, repo.CommitMigration(opened.State, migration.State));
             // The head moved: the same migration cannot be committed twice.

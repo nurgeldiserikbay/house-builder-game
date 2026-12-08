@@ -44,6 +44,15 @@ namespace HouseBuilder.Core.Contracts.Modules
         string Validate(DataValue payload);
     }
 
+    /// <summary>
+    /// Optional codec capability for project copy/import (SAVE-12): rewrite every project-scoped ID inside a payload
+    /// through <paramref name="map"/>. A payload that holds IDs but whose codec lacks this blocks a writable import.
+    /// </summary>
+    public interface IComponentRemapper
+    {
+        DataValue RemapIds(DataValue payload, Func<string, string> map);
+    }
+
     /// <summary>Code-side module: manifest plus explicit codec instances (MOD-04 IGameModule.Register).</summary>
     public interface IGameModule
     {
