@@ -57,10 +57,9 @@ namespace HouseBuilder.Modules.Construction.Domain
     }
 
     /// <summary>
-    /// game.construction.build_wall v1: adds one wall segment on a level, reusing a wall node that already sits at an
-    /// endpoint and creating the others. New IDs come from the command ID ("node/start", "node/end", "segment").
-    /// An exact duplicate of an existing segment is a no-op (GEO-02). Crossings are left to the topology rule; splitting
-    /// stored segments at T/X junctions is IMP-14/15.
+    /// game.construction.build_wall v1: adds one wall on a level. T and X junctions are stored, not only derived: the
+    /// level graph is normalized with the new wall (GEO-02) and every wall it touches is split at the junction, see
+    /// <see cref="WallSplitPlan"/>. An exact duplicate of an existing segment is a no-op.
     /// </summary>
     public sealed class BuildWallPlanner : ICommandPlanner
     {
@@ -79,50 +78,7 @@ namespace HouseBuilder.Modules.Construction.Domain
             var scene = ConstructionModule.SceneOf(snapshot, levelId, out var level);
             if (scene == null || level.Kind != EntityKinds.Level) return PlanResult.Fail(CommandError.ValidationFailed, "level_not_found", levelId);
 
-            var index = new WorldIndex(scene);
-            var changes = new List<RecordChange>();
-            var a = NodeAt(index, scene, levelId, start, context.NewId("node/start"), changes);
-            var b = NodeAt(index, scene, levelId, end, context.NewId("node/end"), changes);
-
-            foreach (var seg in index.ChildrenOf(levelId, EntityKinds.WallSegment))
-            {
-                var s = seg.Reference(ReferenceRoles.StartNode);
-                var e = seg.Reference(ReferenceRoles.EndNode);
-                if ((s == a && e == b) || (s == b && e == a)) return PlanResult.Ok(new RecordChange[0]);
-            }
-
-            var segmentId = context.NewId("segment");
-            var segment = DataValue.Object(new[]
-            {
-                ConstructionModule.M("entityId", DataValue.Of(segmentId.ToString())),
-                ConstructionModule.M("kind", DataValue.Of(EntityKinds.WallSegment)),
-                ConstructionModule.M("ownerId", DataValue.Of(levelId.ToString())),
-                ConstructionModule.M("startNodeId", DataValue.Of(a.ToString())),
-                ConstructionModule.M("endNodeId", DataValue.Of(b.ToString())),
-                ConstructionModule.M("thicknessMm", p.Get("thicknessMm")),
-                ConstructionModule.M("heightMm", p.Get("heightMm")),
-                ConstructionModule.M("definitionRef", p.Get("definitionRef")),
-                ConstructionModule.M("components", DataValue.Array(new DataValue[0])),
-            });
-            changes.Add(ConstructionModule.Change(scene, segmentId, null, segment));
-            return PlanResult.Ok(changes);
-        }
-
-        private static EntityId NodeAt(WorldIndex index, Scene scene, EntityId levelId, Point2 p, EntityId newId, List<RecordChange> changes)
-        {
-            foreach (var n in index.ChildrenOf(levelId, EntityKinds.WallNode))
-                if (n.XMm == p.X && n.ZMm == p.Z) return n.Id;
-            var node = DataValue.Object(new[]
-            {
-                ConstructionModule.M("entityId", DataValue.Of(newId.ToString())),
-                ConstructionModule.M("kind", DataValue.Of(EntityKinds.WallNode)),
-                ConstructionModule.M("ownerId", DataValue.Of(levelId.ToString())),
-                ConstructionModule.M("xMm", DataValue.Of(DecimalText.Format(p.X))),
-                ConstructionModule.M("zMm", DataValue.Of(DecimalText.Format(p.Z))),
-                ConstructionModule.M("components", DataValue.Array(new DataValue[0])),
-            });
-            changes.Add(ConstructionModule.Change(scene, newId, null, node));
-            return newId;
+            return WallSplitPlan.Plan(scene, levelId, start, end, p, context);
         }
 
         private static bool Point(DataValue v, out Point2 p)
