@@ -87,10 +87,10 @@ namespace HouseBuilder.Core.Tests
                 "{\"worldId\":\"" + Root + "\",\"schemaVersion\":1,\"revision\":\"0\",\"modeId\":\"progression\",\"catalogLock\":[]," +
                 "\"scene\":{\"worldId\":\"" + Root + "\",\"entities\":[" +
                 "{\"entityId\":\"" + Prop + "\",\"kind\":\"property\",\"ownerId\":\"" + Root + "\",\"origin\":{\"xMm\":\"0\",\"yMm\":\"0\",\"zMm\":\"0\"}," +
-                "\"boundaryPolygon\":[{\"xMm\":\"0\",\"zMm\":\"0\"},{\"xMm\":\"20000\",\"zMm\":\"0\"},{\"xMm\":\"20000\",\"zMm\":\"20000\"}],\"terrainId\":\"" + Terr + "\",\"components\":[]}," +
+                "\"boundaryPolygon\":[{\"xMm\":\"0\",\"zMm\":\"0\"},{\"xMm\":\"20000\",\"zMm\":\"0\"},{\"xMm\":\"20000\",\"zMm\":\"20000\"},{\"xMm\":\"0\",\"zMm\":\"20000\"}],\"terrainId\":\"" + Terr + "\",\"components\":[]}," +
                 "{\"entityId\":\"" + Terr + "\",\"kind\":\"terrain\",\"ownerId\":\"" + Prop + "\",\"baseElevationMm\":\"0\"" + terrainExtra + ",\"components\":" + terrainComponents + "}," +
                 "{\"entityId\":\"" + Bld + "\",\"kind\":\"building\",\"ownerId\":\"" + Prop + "\",\"localOrigin\":{\"xMm\":\"0\",\"yMm\":\"0\",\"zMm\":\"0\"},\"components\":[]}," +
-                "{\"entityId\":\"" + Lvl + "\",\"kind\":\"level\",\"ownerId\":\"" + Bld + "\",\"elevationMm\":\"0\",\"heightMm\":\"2700\",\"components\":[]}" +
+                "{\"entityId\":\"" + Lvl + "\",\"kind\":\"level\",\"ownerId\":\"" + Bld + "\",\"elevationMm\":\"0\",\"heightMm\":\"2700\",\"components\":[]}" + TestWorlds.Foundation(Bld) +
                 "],\"inventory\":[],\"wallets\":[{\"accountId\":\"" + Account + "\",\"currencyId\":\"" + currency + "\",\"balance\":\"500\"}],\"moduleStates\":[]}," +
                 "\"orders\":[],\"questStates\":[],\"rewardClaims\":[{\"claimId\":\"" + Claim + "\",\"scopeInstanceId\":\"" + Root + "\",\"questId\":\"game.quest.first_wall\",\"cycleId\":\"1\"}]," +
                 "\"dedupFloorRevision\":\"0\",\"appliedCommands\":[],\"ledger\":[]," +
