@@ -12,9 +12,13 @@ namespace HouseBuilder.Modules.Construction.Domain
         public const string ModuleId = "game.construction";
         public const string BuildWall = "game.construction.build_wall";
         public const string RemoveElement = "game.construction.remove_element";
+        public const string AddFoundation = "game.construction.add_foundation";
+        public const string UpdateFoundation = "game.construction.update_foundation";
 
-        public static IReadOnlyList<ICommandPlanner> Planners() => new ICommandPlanner[] { new BuildWallPlanner(), new RemoveElementPlanner() };
-        public static IReadOnlyList<IProjectRule> Rules() => new IProjectRule[] { new WallTopologyRule() };
+        public static IReadOnlyList<ICommandPlanner> Planners() => new ICommandPlanner[]
+            { new BuildWallPlanner(), new RemoveElementPlanner(), new AddFoundationPlanner(), new UpdateFoundationPlanner() };
+        public static IReadOnlyList<IProjectRule> Rules() => new IProjectRule[]
+            { new WallTopologyRule(), new FoundationPlacementRule(), new WallSupportRule() };
 
         internal static KeyValuePair<string, DataValue> M(string k, DataValue v) => new KeyValuePair<string, DataValue>(k, v);
 
@@ -41,7 +45,11 @@ namespace HouseBuilder.Modules.Construction.Domain
         public const string Version = "1.0.0";
 
         public ModuleManifest Manifest { get; } = new ModuleManifest(ConstructionModule.ModuleId, Version, "^1.0.0",
-            commandTypes: new[] { ConstructionModule.BuildWall, ConstructionModule.RemoveElement });
+            commandTypes: new[]
+            {
+                ConstructionModule.BuildWall, ConstructionModule.RemoveElement,
+                ConstructionModule.AddFoundation, ConstructionModule.UpdateFoundation,
+            });
 
         public IReadOnlyList<IComponentCodec> Codecs { get; } = new IComponentCodec[0];
         public IReadOnlyList<ICommandPlanner> Planners { get; } = ConstructionModule.Planners();
@@ -130,7 +138,7 @@ namespace HouseBuilder.Modules.Construction.Domain
     }
 
     /// <summary>
-    /// game.construction.remove_element v1 for wall segments with resolution "reject_dependencies": removes the segment
+    /// game.construction.remove_element v1 for wall segments and foundations with resolution "reject_dependencies": removes the segment
     /// and every endpoint node no other segment uses. Openings, finishes or objects that depend on the wall block the
     /// removal with DEPENDENCY_UNRESOLVED listing them. "return_objects_to_inventory" needs inventory (IMP-22/23).
     /// </summary>
@@ -151,7 +159,7 @@ namespace HouseBuilder.Modules.Construction.Domain
 
             var scene = ConstructionModule.SceneOf(snapshot, id, out var target);
             if (scene == null) return PlanResult.Fail(CommandError.ValidationFailed, "entity_not_found", id);
-            if (target.Kind != EntityKinds.WallSegment) return PlanResult.Fail(CommandError.ValidationFailed, "kind_not_supported_yet:" + target.Kind, id);
+            if (target.Kind != EntityKinds.WallSegment && target.Kind != EntityKinds.Foundation) return PlanResult.Fail(CommandError.ValidationFailed, "kind_not_supported_yet:" + target.Kind, id);
 
             var dependents = new List<EntityId>();
             foreach (var e in scene.Entities)
@@ -168,6 +176,8 @@ namespace HouseBuilder.Modules.Construction.Domain
             }
 
             var changes = new List<RecordChange> { ConstructionModule.Change(scene, id, target.Data, null) };
+            // A foundation owns nothing; walls standing on it are caught by the support rule (MISSING_SUPPORT).
+            if (target.Kind == EntityKinds.Foundation) return PlanResult.Ok(changes);
             var index = new WorldIndex(scene);
             foreach (var nodeId in new[] { target.Reference(ReferenceRoles.StartNode), target.Reference(ReferenceRoles.EndNode) })
             {

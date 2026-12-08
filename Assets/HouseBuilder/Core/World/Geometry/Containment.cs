@@ -79,6 +79,70 @@ namespace HouseBuilder.Core.World.Geometry
             return true;
         }
 
+        /// <summary>
+        /// STR-08 / STR-T14: true when every point of segment a-b lies inside or on at least one of <paramref name="rings"/>.
+        /// Adjacent rings that share an edge cover a segment crossing that edge; any gap between them leaves it uncovered.
+        /// The segment is cut wherever it meets a ring edge's line (exact rationals); within each piece no ring boundary is
+        /// crossed, so testing the piece's midpoint decides the whole piece.
+        /// </summary>
+        public static bool SegmentCovered(Point2 a, Point2 b, IReadOnlyList<IReadOnlyList<Point2>> rings)
+        {
+            long dx = b.X - a.X, dz = b.Z - a.Z;
+            var cuts = new List<(BigInteger n, BigInteger d)> { (0, 1), (1, 1) };
+            BigInteger len2 = new BigInteger(dx) * dx + new BigInteger(dz) * dz;
+            foreach (var ring in rings)
+                for (int i = 0; i < ring.Count; i++)
+                {
+                    Point2 c = ring[i], d = ring[(i + 1) % ring.Count];
+                    BigInteger denom = new BigInteger(dx) * (d.Z - c.Z) - new BigInteger(dz) * (d.X - c.X);
+                    if (!denom.IsZero)
+                        AddCut(cuts, new BigInteger(c.X - a.X) * (d.Z - c.Z) - new BigInteger(c.Z - a.Z) * (d.X - c.X), denom);
+                    else if (!len2.IsZero)
+                    {
+                        AddCut(cuts, new BigInteger(c.X - a.X) * dx + new BigInteger(c.Z - a.Z) * dz, len2);
+                        AddCut(cuts, new BigInteger(d.X - a.X) * dx + new BigInteger(d.Z - a.Z) * dz, len2);
+                    }
+                }
+            cuts.Sort((u, v) => (u.n * v.d).CompareTo(v.n * u.d));
+            for (int k = 0; k + 1 < cuts.Count; k++)
+            {
+                var (n0, d0) = cuts[k];
+                var (n1, d1) = cuts[k + 1];
+                if (n0 * d1 == n1 * d0) continue;
+                // Midpoint parameter t = num / den; the point is (a * den + num * (b - a)) / den.
+                BigInteger num = n0 * d1 + n1 * d0, den = 2 * d0 * d1;
+                BigInteger px = a.X * den + num * dx, pz = a.Z * den + num * dz;
+                bool covered = false;
+                foreach (var ring in rings)
+                    if (InsideOrOn(ring, px, pz, den)) { covered = true; break; }
+                if (!covered) return false;
+            }
+            return true;
+        }
+
+        private static void AddCut(List<(BigInteger n, BigInteger d)> cuts, BigInteger n, BigInteger d)
+        {
+            if (d.Sign < 0) { n = -n; d = -d; }
+            if (n.Sign > 0 && n < d) cuts.Add((n, d));
+        }
+
+        /// <summary>Point (px/den, pz/den), den &gt; 0, inside or on the ring; exact.</summary>
+        private static bool InsideOrOn(IReadOnlyList<Point2> ring, BigInteger px, BigInteger pz, BigInteger den)
+        {
+            int wn = 0;
+            for (int i = 0; i < ring.Count; i++)
+            {
+                Point2 a = ring[i], b = ring[(i + 1) % ring.Count];
+                BigInteger ax = a.X * den, az = a.Z * den, bx = b.X * den, bz = b.Z * den;
+                BigInteger cross = (bx - ax) * (pz - az) - (bz - az) * (px - ax);
+                if (cross.IsZero && BigInteger.Min(ax, bx) <= px && px <= BigInteger.Max(ax, bx) &&
+                    BigInteger.Min(az, bz) <= pz && pz <= BigInteger.Max(az, bz)) return true;
+                if (az <= pz) { if (bz > pz && cross.Sign > 0) wn++; }
+                else if (bz <= pz && cross.Sign < 0) wn--;
+            }
+            return wn != 0;
+        }
+
         private static bool ProperCross(Point2 a, Point2 b, Point2 c, Point2 d)
         {
             int o1 = ExactMath.Orientation(a, b, c), o2 = ExactMath.Orientation(a, b, d);

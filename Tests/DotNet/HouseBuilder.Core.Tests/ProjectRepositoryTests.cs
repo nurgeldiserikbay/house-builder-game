@@ -71,10 +71,10 @@ namespace HouseBuilder.Core.Tests
             string json =
                 "{\"worldId\":\"" + Root + "\",\"schemaVersion\":1,\"revision\":\"0\",\"modeId\":\"creative\",\"catalogLock\":[]," +
                 "\"scene\":{\"worldId\":\"" + Root + "\",\"entities\":[" +
-                "{\"entityId\":\"00000000-0000-4000-8000-000000000002\",\"kind\":\"property\",\"ownerId\":\"" + Root + "\",\"terrainId\":\"00000000-0000-4000-8000-000000000003\",\"components\":[]}," +
-                "{\"entityId\":\"00000000-0000-4000-8000-000000000003\",\"kind\":\"terrain\",\"ownerId\":\"00000000-0000-4000-8000-000000000002\",\"components\":[]}," +
+                "{\"entityId\":\"00000000-0000-4000-8000-000000000002\",\"kind\":\"property\",\"ownerId\":\"" + Root + "\",\"boundaryPolygon\":[{\"xMm\":\"0\",\"zMm\":\"0\"},{\"xMm\":\"20000\",\"zMm\":\"0\"},{\"xMm\":\"20000\",\"zMm\":\"20000\"},{\"xMm\":\"0\",\"zMm\":\"20000\"}],\"terrainId\":\"00000000-0000-4000-8000-000000000003\",\"components\":[]}," +
+                "{\"entityId\":\"00000000-0000-4000-8000-000000000003\",\"kind\":\"terrain\",\"ownerId\":\"00000000-0000-4000-8000-000000000002\",\"baseElevationMm\":\"0\",\"components\":[]}," +
                 "{\"entityId\":\"00000000-0000-4000-8000-000000000004\",\"kind\":\"building\",\"ownerId\":\"00000000-0000-4000-8000-000000000002\",\"components\":[]}," +
-                "{\"entityId\":\"" + Lvl + "\",\"kind\":\"level\",\"ownerId\":\"00000000-0000-4000-8000-000000000004\",\"components\":[]}" +
+                "{\"entityId\":\"" + Lvl + "\",\"kind\":\"level\",\"ownerId\":\"00000000-0000-4000-8000-000000000004\",\"elevationMm\":\"0\",\"components\":[]}" + TestWorlds.Foundation("00000000-0000-4000-8000-000000000004") +
                 "],\"inventory\":[],\"wallets\":[],\"moduleStates\":[]},\"orders\":[],\"questStates\":[],\"rewardClaims\":[]," +
                 "\"dedupFloorRevision\":\"0\",\"appliedCommands\":[],\"ledger\":[],\"undoHistory\":[],\"redoHistory\":[],\"moduleManifest\":[],\"unlocks\":[]}";
             return ProjectStateCodec.Parse(json).Value;
