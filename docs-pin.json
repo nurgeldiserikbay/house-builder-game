@@ -11,7 +11,10 @@
     "fixtures/schema/pack-missing-id.invalid.json",
     "fixtures/schema/taxonomy.valid.json",
     "fixtures/schema/taxonomy-empty.invalid.json",
-    "fixtures/security/input.v1.json"
+    "fixtures/security/input.v1.json",
+    "fixtures/schema/gameplay-ground.valid.json",
+    "fixtures/schema/gameplay-path.valid.json",
+    "fixtures/schema/gameplay-path-short.invalid.json"
   ],
   "mirrorRoot": "Fixtures/docs"
 }

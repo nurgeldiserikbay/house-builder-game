@@ -1,0 +1,25 @@
+{
+  "commandId": "00000000-0000-4000-8000-000000000071",
+  "actorId": "00000000-0000-4000-8000-000000000072",
+  "typeId": "game.landscape.build_path",
+  "payloadVersion": 1,
+  "expectedRevision": "0",
+  "issuedRevision": "0",
+  "payload": {
+    "propertyId": "00000000-0000-4000-8000-000000000073",
+    "definitionRef": {
+      "id": "game.base.path.stone",
+      "version": 1
+    },
+    "points": [
+      {
+        "xMm": "0",
+        "zMm": "0"
+      },
+      {
+        "xMm": "2000",
+        "zMm": "0"
+      }
+    ]
+  }
+}
