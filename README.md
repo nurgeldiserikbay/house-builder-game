@@ -16,7 +16,7 @@ Assets/HouseBuilder/Core/Contracts        canonical JSON, реестр моду�
 Assets/HouseBuilder/Core/Catalog          каталог: декодеры definition/pack/taxonomy, валидатор, pinned-разрешение (IMP-11)
 Assets/HouseBuilder/Modules/Construction  команды стройки: build_wall, remove_element, правило топологии (IMP-09)
 Assets/HouseBuilder/Modules/Economy       экономика (IMP-06 / S6)
-Assets/HouseBuilder/Infrastructure        сохранения A/B (IMP-03 / S3)
+Assets/HouseBuilder/Infrastructure        сохранения A/B (IMP-03 / S3), репозиторий проекта, экспорт/импорт (IMP-12)
 Assets/HouseBuilder/Presentation/Unity    Unity-адаптеры, dev-режимы, меши (IMP-04 / S4, IMP-07)
 Fixtures/docs/                            зеркало fixtures из docs по закреплённому SHA
 Tests/DotNet/                             xUnit тесты домена (не заменяют EditMode/PlayMode/device)

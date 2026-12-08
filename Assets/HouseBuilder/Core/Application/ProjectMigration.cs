@@ -28,7 +28,6 @@ namespace HouseBuilder.Core.Application
         public const string NewerVersion = "COMPONENT_VERSION_NEWER";
         public const string VerifyFailed = "MIGRATION_VERIFY_FAILED";
         public const string NotIdempotent = "MIGRATION_NOT_IDEMPOTENT";
-        public const string RevisionExhausted = "REVISION_EXHAUSTED";
     }
 
     public readonly struct MigrationProblem
@@ -84,7 +83,7 @@ namespace HouseBuilder.Core.Application
     /// Works on a copy: the original snapshot is never modified, and any problem returns it as is (MIG-T02).
     /// Envelopes are found in the personal and order scenes (entity components, moduleStates) and in undo/redo
     /// history records, so history stays applicable after migration (MIG-T07). Unknown types and unknown members are
-    /// kept byte for byte (MIG-T03, MIG-T06). The migrated copy gets revision + 1, is re-decoded and checked against
+    /// kept byte for byte (MIG-T03, MIG-T06). The migrated copy keeps its revision (SAVE-T24), is re-decoded and checked against
     /// <see cref="WorldInvariants"/>, and must be a fixed point of a second run (MIG-T01). Migrations are pure data
     /// transforms; they never run gameplay commands, use the clock or touch storage.
     /// </summary>
@@ -111,10 +110,8 @@ namespace HouseBuilder.Core.Application
             }
             if (walk.Migrated == 0) return Done(MigrationStatus.UpToDate, original, walk.Problems);
 
-            // Verify the copy before anyone may commit it.
-            if (original.Revision == ulong.MaxValue)
-                return Done(MigrationStatus.Failed, original, new[] { new MigrationProblem(MigrationError.RevisionExhausted, "revision") });
-            data = data.With("revision", DataValue.Of(DecimalText.Format(original.Revision + 1)));
+            // Verify the copy before anyone may commit it. The gameplay revision stays: a migration is a new durable
+            // generation of the same revision (SAVE-11, SAVE-T24), not a gameplay change.
             var decoded = ProjectStateCodec.Decode(data);
             if (!decoded.IsOk)
                 return Done(MigrationStatus.Failed, original,
