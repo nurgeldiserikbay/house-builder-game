@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "appApiRange": "1.x",
+  "requiredModules": {},
+  "requiredPacks": {},
+  "definitions": [],
+  "platformArtifacts": [],
+  "locales": [
+    "ru",
+    "en",
+    "kk"
+  ],
+  "licenseManifest": []
+}

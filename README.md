@@ -13,6 +13,7 @@ Assets/HouseBuilder/Core/World/Geometry   pure C# геометрия (IMP-01 / S
 Assets/HouseBuilder/Core/World/Model      модель мира: стабильные ID, codec world-state, инварианты (IMP-08 / R2)
 Assets/HouseBuilder/Core/Application      координатор команд, change sets, undo/redo, batch (IMP-09); сборка модулей и миграция компонентов (IMP-10)
 Assets/HouseBuilder/Core/Contracts        canonical JSON, реестр модулей, кодеки (IMP-02 / S2)
+Assets/HouseBuilder/Core/Catalog          каталог: декодеры definition/pack/taxonomy, валидатор, pinned-разрешение (IMP-11)
 Assets/HouseBuilder/Modules/Construction  команды стройки: build_wall, remove_element, правило топологии (IMP-09)
 Assets/HouseBuilder/Modules/Economy       экономика (IMP-06 / S6)
 Assets/HouseBuilder/Infrastructure        сохранения A/B (IMP-03 / S3)

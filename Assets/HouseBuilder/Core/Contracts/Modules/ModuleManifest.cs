@@ -48,7 +48,8 @@ namespace HouseBuilder.Core.Contracts.Modules
     }
 
     /// <summary>
-    /// Version range. Supported forms: "^1.2.3" (same major, &gt;=), "&gt;=1.0.0 &lt;2.0.0", exact "1.2.3".
+    /// Version range. Supported forms: "^1.2.3" (same major, &gt;=), "&gt;=1.0.0 &lt;2.0.0", exact "1.2.3",
+    /// wildcards "1.x" (= ^1.0.0) and "1.2.x" (&gt;=1.2.0 &lt;1.3.0) as used by pack-manifest appApiRange.
     /// Anything else fails closed.
     /// </summary>
     public sealed class VersionRange
@@ -73,6 +74,19 @@ namespace HouseBuilder.Core.Contracts.Modules
             {
                 if (!ModuleVersion.TryParse(s.Substring(1), out var v)) return false;
                 range = new VersionRange(v, new ModuleVersion(v.Major + 1, 0, 0), false);
+                return true;
+            }
+            var w = Regex.Match(s, @"^(0|[1-9][0-9]{0,8})\.(?:(0|[1-9][0-9]{0,8})\.)?x$");
+            if (w.Success)
+            {
+                int major = int.Parse(w.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                if (!w.Groups[2].Success)
+                {
+                    range = new VersionRange(new ModuleVersion(major, 0, 0), new ModuleVersion(major + 1, 0, 0), false);
+                    return true;
+                }
+                int minor = int.Parse(w.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+                range = new VersionRange(new ModuleVersion(major, minor, 0), new ModuleVersion(major, minor + 1, 0), false);
                 return true;
             }
             var m = Regex.Match(s, @"^>=\s*(\S+)\s+<\s*(\S+)$");

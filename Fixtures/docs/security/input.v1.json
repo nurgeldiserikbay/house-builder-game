@@ -1,0 +1,86 @@
+{
+  "fixtureVersion": 1,
+  "notes": "Small synthetic parser/key vectors, not runtime resource exhaustion tests.",
+  "json": [
+    {
+      "id": "valid",
+      "raw": "{\"x\":[1,true,null]}",
+      "expected": true
+    },
+    {
+      "id": "duplicate",
+      "raw": "{\"x\":1,\"x\":2}",
+      "expected": false
+    },
+    {
+      "id": "nested-duplicate",
+      "raw": "{\"x\":{\"y\":1,\"y\":2}}",
+      "expected": false
+    },
+    {
+      "id": "nan",
+      "raw": "{\"x\":NaN}",
+      "expected": false
+    },
+    {
+      "id": "infinity",
+      "raw": "{\"x\":Infinity}",
+      "expected": false
+    },
+    {
+      "id": "trailing",
+      "raw": "{\"x\":1}{}",
+      "expected": false
+    }
+  ],
+  "keys": [
+    {
+      "key": "base/furniture/chair_01",
+      "expected": true
+    },
+    {
+      "key": "../chair",
+      "expected": false
+    },
+    {
+      "key": "base/../chair",
+      "expected": false
+    },
+    {
+      "key": "/base/chair",
+      "expected": false
+    },
+    {
+      "key": "base//chair",
+      "expected": false
+    },
+    {
+      "key": "base\\chair",
+      "expected": false
+    },
+    {
+      "key": "https://example.com/chair",
+      "expected": false
+    },
+    {
+      "key": "base/%2e%2e/chair",
+      "expected": false
+    },
+    {
+      "key": "base/chair?x=1",
+      "expected": false
+    },
+    {
+      "key": "base/chair#x",
+      "expected": false
+    },
+    {
+      "key": "base/./chair",
+      "expected": false
+    },
+    {
+      "key": "C:/chair",
+      "expected": false
+    }
+  ]
+}
