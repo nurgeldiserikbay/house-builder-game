@@ -21,11 +21,15 @@ namespace HouseBuilder.Modules.Construction.Domain
         public const string UpdateSlab = "game.construction.update_slab";
         public const string AddRoof = "game.construction.add_roof";
         public const string UpdateRoof = "game.construction.update_roof";
+        public const string SetWallProperties = "game.construction.set_wall_properties";
+        public const string MoveWallNode = "game.construction.move_wall_node";
+        public const string SplitWall = "game.construction.split_wall";
 
         public static IReadOnlyList<ICommandPlanner> Planners() => new ICommandPlanner[]
             { new BuildWallPlanner(), new RemoveElementPlanner(), new AddFoundationPlanner(), new UpdateFoundationPlanner(),
               new AddOpeningPlanner(), new ChangeOpeningPlanner(move: true), new ChangeOpeningPlanner(move: false),
-              new AddSlabPlanner(), new UpdateSlabPlanner(), new AddRoofPlanner(), new UpdateRoofPlanner() };
+              new AddSlabPlanner(), new UpdateSlabPlanner(), new AddRoofPlanner(), new UpdateRoofPlanner(),
+              new SetWallPropertiesPlanner(), new MoveWallNodePlanner(), new SplitWallPlanner() };
         public static IReadOnlyList<IProjectRule> Rules() => new IProjectRule[]
             { new WallTopologyRule(), new FoundationPlacementRule(), new WallSupportRule(), new OpeningRule(), new RoofSupportRule() };
 
@@ -60,6 +64,7 @@ namespace HouseBuilder.Modules.Construction.Domain
                 ConstructionModule.AddFoundation, ConstructionModule.UpdateFoundation,
                 ConstructionModule.AddOpening, ConstructionModule.MoveOpening, ConstructionModule.UpdateOpening,
                 ConstructionModule.AddSlab, ConstructionModule.UpdateSlab, ConstructionModule.AddRoof, ConstructionModule.UpdateRoof,
+                ConstructionModule.SetWallProperties, ConstructionModule.MoveWallNode, ConstructionModule.SplitWall,
             });
 
         public IReadOnlyList<IComponentCodec> Codecs { get; } = new IComponentCodec[0];
@@ -193,10 +198,37 @@ namespace HouseBuilder.Modules.Construction.Domain
             {
                 var scene = ConstructionModule.SceneOf(proposed, levelId, out _);
                 if (scene == null) continue; // the level itself was removed; invariants report orphans
-                var topo = LevelTopology.Build(new WorldIndex(scene), levelId, GeometryProfile.Default);
-                if (!topo.IsOk) result.Add(new Diagnostic(topo.Error, new[] { levelId }));
+                var index = new WorldIndex(scene);
+                var topo = LevelTopology.Build(index, levelId, GeometryProfile.Default);
+                if (!topo.IsOk) { result.Add(new Diagnostic(topo.Error, new[] { levelId })); continue; }
+                var stored = Unsplit(index, levelId, topo.Value);
+                if (stored != null) result.Add(stored);
             }
             return result;
+        }
+
+        /// <summary>
+        /// The stored graph must already be the normalized one (IMP-15 keeps junctions as real nodes): every segment
+        /// is exactly one edge, and no two used nodes share a point. A change that makes walls cross or touch away
+        /// from their nodes (move_wall_node) is WALL_CROSSING, listing the walls involved.
+        /// </summary>
+        private static Diagnostic Unsplit(WorldIndex index, EntityId levelId, LevelRooms topo)
+        {
+            var edges = new Dictionary<int, int>();
+            foreach (var e in topo.Graph.Edges) edges[e.Source] = edges.TryGetValue(e.Source, out var n) ? n + 1 : 1;
+            var bad = new SortedSet<EntityId>();
+            for (int i = 0; i < topo.SourceSegments.Count; i++)
+                if (!edges.TryGetValue(i, out var n) || n != 1) bad.Add(topo.SourceSegments[i]);
+            var nodes = new Dictionary<Point2, EntityId>();
+            foreach (var seg in index.ChildrenOf(levelId, EntityKinds.WallSegment))
+                foreach (var nodeId in new[] { seg.Reference(ReferenceRoles.StartNode), seg.Reference(ReferenceRoles.EndNode) })
+                {
+                    if (!index.TryGet(nodeId, out var node)) continue;
+                    var at = new Point2(node.XMm, node.ZMm);
+                    if (nodes.TryGetValue(at, out var other) && other != nodeId) { bad.Add(other); bad.Add(nodeId); }
+                    else nodes[at] = nodeId;
+                }
+            return bad.Count == 0 ? null : new Diagnostic(StructureError.WallCrossing, new List<EntityId>(bad), "walls_must_meet_at_nodes");
         }
     }
 }
