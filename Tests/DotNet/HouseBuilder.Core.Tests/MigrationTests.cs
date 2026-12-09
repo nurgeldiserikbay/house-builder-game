@@ -421,7 +421,8 @@ namespace HouseBuilder.Core.Tests
             {
                 ConstructionModule.BuildWall, ConstructionModule.RemoveElement, ConstructionModule.AddFoundation,
                 ConstructionModule.UpdateFoundation, ConstructionModule.AddOpening, ConstructionModule.MoveOpening,
-                ConstructionModule.UpdateOpening, ConstructionModule.AddSlab, ConstructionModule.UpdateSlab, PaintCommand,
+                ConstructionModule.UpdateOpening, ConstructionModule.AddSlab, ConstructionModule.UpdateSlab,
+                ConstructionModule.AddRoof, ConstructionModule.UpdateRoof, PaintCommand,
             }, comp.Planners.Select(p => p.TypeId));
             Assert.IsType<ComponentCompatibilityRule>(comp.Rules[0]);
             Assert.IsType<WallTopologyRule>(comp.Rules[1]);

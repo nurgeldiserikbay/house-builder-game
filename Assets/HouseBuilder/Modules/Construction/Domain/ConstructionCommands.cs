@@ -19,13 +19,15 @@ namespace HouseBuilder.Modules.Construction.Domain
         public const string UpdateOpening = "game.construction.update_opening";
         public const string AddSlab = "game.construction.add_slab";
         public const string UpdateSlab = "game.construction.update_slab";
+        public const string AddRoof = "game.construction.add_roof";
+        public const string UpdateRoof = "game.construction.update_roof";
 
         public static IReadOnlyList<ICommandPlanner> Planners() => new ICommandPlanner[]
             { new BuildWallPlanner(), new RemoveElementPlanner(), new AddFoundationPlanner(), new UpdateFoundationPlanner(),
               new AddOpeningPlanner(), new ChangeOpeningPlanner(move: true), new ChangeOpeningPlanner(move: false),
-              new AddSlabPlanner(), new UpdateSlabPlanner() };
+              new AddSlabPlanner(), new UpdateSlabPlanner(), new AddRoofPlanner(), new UpdateRoofPlanner() };
         public static IReadOnlyList<IProjectRule> Rules() => new IProjectRule[]
-            { new WallTopologyRule(), new FoundationPlacementRule(), new WallSupportRule(), new OpeningRule() };
+            { new WallTopologyRule(), new FoundationPlacementRule(), new WallSupportRule(), new OpeningRule(), new RoofSupportRule() };
 
         internal static KeyValuePair<string, DataValue> M(string k, DataValue v) => new KeyValuePair<string, DataValue>(k, v);
 
@@ -57,7 +59,7 @@ namespace HouseBuilder.Modules.Construction.Domain
                 ConstructionModule.BuildWall, ConstructionModule.RemoveElement,
                 ConstructionModule.AddFoundation, ConstructionModule.UpdateFoundation,
                 ConstructionModule.AddOpening, ConstructionModule.MoveOpening, ConstructionModule.UpdateOpening,
-                ConstructionModule.AddSlab, ConstructionModule.UpdateSlab,
+                ConstructionModule.AddSlab, ConstructionModule.UpdateSlab, ConstructionModule.AddRoof, ConstructionModule.UpdateRoof,
             });
 
         public IReadOnlyList<IComponentCodec> Codecs { get; } = new IComponentCodec[0];
@@ -103,7 +105,7 @@ namespace HouseBuilder.Modules.Construction.Domain
     }
 
     /// <summary>
-    /// game.construction.remove_element v1 for wall segments, foundations, openings and slabs with resolution "reject_dependencies": removes the segment
+    /// game.construction.remove_element v1 for wall segments, foundations, openings, slabs and roofs with resolution "reject_dependencies": removes the segment
     /// and every endpoint node no other segment uses. Openings, finishes or objects that depend on the wall block the
     /// removal with DEPENDENCY_UNRESOLVED listing them. "return_objects_to_inventory" needs inventory (IMP-22/23).
     /// </summary>
@@ -125,7 +127,7 @@ namespace HouseBuilder.Modules.Construction.Domain
             var scene = ConstructionModule.SceneOf(snapshot, id, out var target);
             if (scene == null) return PlanResult.Fail(CommandError.ValidationFailed, "entity_not_found", id);
             if (target.Kind != EntityKinds.WallSegment && target.Kind != EntityKinds.Foundation &&
-                target.Kind != EntityKinds.Opening && target.Kind != EntityKinds.Slab) return PlanResult.Fail(CommandError.ValidationFailed, "kind_not_supported_yet:" + target.Kind, id);
+                target.Kind != EntityKinds.Opening && target.Kind != EntityKinds.Slab && target.Kind != EntityKinds.Roof) return PlanResult.Fail(CommandError.ValidationFailed, "kind_not_supported_yet:" + target.Kind, id);
 
             var dependents = new List<EntityId>();
             foreach (var e in scene.Entities)
