@@ -14,11 +14,18 @@ namespace HouseBuilder.Modules.Construction.Domain
         public const string RemoveElement = "game.construction.remove_element";
         public const string AddFoundation = "game.construction.add_foundation";
         public const string UpdateFoundation = "game.construction.update_foundation";
+        public const string AddOpening = "game.construction.add_opening";
+        public const string MoveOpening = "game.construction.move_opening";
+        public const string UpdateOpening = "game.construction.update_opening";
+        public const string AddSlab = "game.construction.add_slab";
+        public const string UpdateSlab = "game.construction.update_slab";
 
         public static IReadOnlyList<ICommandPlanner> Planners() => new ICommandPlanner[]
-            { new BuildWallPlanner(), new RemoveElementPlanner(), new AddFoundationPlanner(), new UpdateFoundationPlanner() };
+            { new BuildWallPlanner(), new RemoveElementPlanner(), new AddFoundationPlanner(), new UpdateFoundationPlanner(),
+              new AddOpeningPlanner(), new ChangeOpeningPlanner(move: true), new ChangeOpeningPlanner(move: false),
+              new AddSlabPlanner(), new UpdateSlabPlanner() };
         public static IReadOnlyList<IProjectRule> Rules() => new IProjectRule[]
-            { new WallTopologyRule(), new FoundationPlacementRule(), new WallSupportRule() };
+            { new WallTopologyRule(), new FoundationPlacementRule(), new WallSupportRule(), new OpeningRule() };
 
         internal static KeyValuePair<string, DataValue> M(string k, DataValue v) => new KeyValuePair<string, DataValue>(k, v);
 
@@ -49,6 +56,8 @@ namespace HouseBuilder.Modules.Construction.Domain
             {
                 ConstructionModule.BuildWall, ConstructionModule.RemoveElement,
                 ConstructionModule.AddFoundation, ConstructionModule.UpdateFoundation,
+                ConstructionModule.AddOpening, ConstructionModule.MoveOpening, ConstructionModule.UpdateOpening,
+                ConstructionModule.AddSlab, ConstructionModule.UpdateSlab,
             });
 
         public IReadOnlyList<IComponentCodec> Codecs { get; } = new IComponentCodec[0];
@@ -94,7 +103,7 @@ namespace HouseBuilder.Modules.Construction.Domain
     }
 
     /// <summary>
-    /// game.construction.remove_element v1 for wall segments and foundations with resolution "reject_dependencies": removes the segment
+    /// game.construction.remove_element v1 for wall segments, foundations, openings and slabs with resolution "reject_dependencies": removes the segment
     /// and every endpoint node no other segment uses. Openings, finishes or objects that depend on the wall block the
     /// removal with DEPENDENCY_UNRESOLVED listing them. "return_objects_to_inventory" needs inventory (IMP-22/23).
     /// </summary>
@@ -115,7 +124,8 @@ namespace HouseBuilder.Modules.Construction.Domain
 
             var scene = ConstructionModule.SceneOf(snapshot, id, out var target);
             if (scene == null) return PlanResult.Fail(CommandError.ValidationFailed, "entity_not_found", id);
-            if (target.Kind != EntityKinds.WallSegment && target.Kind != EntityKinds.Foundation) return PlanResult.Fail(CommandError.ValidationFailed, "kind_not_supported_yet:" + target.Kind, id);
+            if (target.Kind != EntityKinds.WallSegment && target.Kind != EntityKinds.Foundation &&
+                target.Kind != EntityKinds.Opening && target.Kind != EntityKinds.Slab) return PlanResult.Fail(CommandError.ValidationFailed, "kind_not_supported_yet:" + target.Kind, id);
 
             var dependents = new List<EntityId>();
             foreach (var e in scene.Entities)
@@ -132,8 +142,8 @@ namespace HouseBuilder.Modules.Construction.Domain
             }
 
             var changes = new List<RecordChange> { ConstructionModule.Change(scene, id, target.Data, null) };
-            // A foundation owns nothing; walls standing on it are caught by the support rule (MISSING_SUPPORT).
-            if (target.Kind == EntityKinds.Foundation) return PlanResult.Ok(changes);
+            // Foundations, openings and slabs own no nodes. Walls left on a removed foundation are caught by the support rule.
+            if (target.Kind != EntityKinds.WallSegment) return PlanResult.Ok(changes);
             var index = new WorldIndex(scene);
             foreach (var nodeId in new[] { target.Reference(ReferenceRoles.StartNode), target.Reference(ReferenceRoles.EndNode) })
             {

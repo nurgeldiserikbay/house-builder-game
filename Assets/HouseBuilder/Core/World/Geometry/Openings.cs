@@ -78,7 +78,8 @@ namespace HouseBuilder.Core.World.Geometry
         /// <summary>GEO-10/GEO-T18: reversing a host maps offset to length - offset - width.</summary>
         public static long ReversedOffset(long wallLengthMm, OpeningSpec o) => wallLengthMm - o.OffsetMm - o.WidthMm;
 
-        private static bool Overlap(OpeningSpec a, OpeningSpec b) =>
+        /// <summary>True when two openings share wall area (touching edges do not count).</summary>
+        public static bool Overlap(OpeningSpec a, OpeningSpec b) =>
             System.Math.Max(a.OffsetMm, b.OffsetMm) < System.Math.Min(a.End, b.End) &&
             System.Math.Max(a.SillMm, b.SillMm) < System.Math.Min(a.Top, b.Top);
     }
