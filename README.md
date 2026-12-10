@@ -15,7 +15,7 @@ Assets/HouseBuilder/Core/Application      координатор команд, c
 Assets/HouseBuilder/Core/Contracts        canonical JSON, реестр модулей, кодеки (IMP-02 / S2)
 Assets/HouseBuilder/Core/Projection       меши без Unity: триангуляция с вырезами, стены с проёмами, плиты, крыши, перевод в оси Unity (IMP-18)
 Assets/HouseBuilder/Core/Catalog          каталог: декодеры definition/pack/taxonomy, валидатор, pinned-разрешение (IMP-11)
-Assets/HouseBuilder/Modules/Construction  команды стройки: build_wall, remove_element, фундамент, T/X-стыки, проёмы, перекрытия, крыша; правила топологии, опор и проёмов (IMP-09, IMP-14…17); Projection — меш каждого элемента из мира (IMP-18)
+Assets/HouseBuilder/Modules/Construction  команды стройки: build_wall, remove_element, фундамент, T/X-стыки, проёмы, перекрытия, крыша, перестройка (свойства стены, сдвиг узла, разрез); правила топологии, опор и проёмов (IMP-09, IMP-14…17, IMP-20); Projection — меш каждого элемента из мира (IMP-18)
 Assets/HouseBuilder/Modules/Landscape     двор: paint_ground, build_path, build_fence, правило «внутри участка» (IMP-13)
 Assets/HouseBuilder/Modules/Economy       экономика (IMP-06 / S6)
 Assets/HouseBuilder/Infrastructure        сохранения A/B (IMP-03 / S3), репозиторий проекта, экспорт/импорт (IMP-12)

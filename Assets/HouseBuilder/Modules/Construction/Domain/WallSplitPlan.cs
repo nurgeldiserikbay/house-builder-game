@@ -24,7 +24,7 @@ namespace HouseBuilder.Modules.Construction.Domain
     /// </summary>
     internal static class WallSplitPlan
     {
-        private sealed class Stored
+        internal sealed class Stored
         {
             public WorldEntity Wall;
             public Point2 Start, End;
@@ -112,7 +112,7 @@ namespace HouseBuilder.Modules.Construction.Domain
             return list;
         }
 
-        private static Diagnostic SplitStored(Scene scene, WorldIndex index, Stored host, List<(Point2 from, Point2 to)> parts,
+        internal static Diagnostic SplitStored(Scene scene, WorldIndex index, Stored host, List<(Point2 from, Point2 to)> parts,
             System.Func<Point2, EntityId> node, PlanningContext context, List<RecordChange> changes)
         {
             var openings = new List<WorldEntity>();

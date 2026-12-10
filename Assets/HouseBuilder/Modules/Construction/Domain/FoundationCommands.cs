@@ -11,6 +11,9 @@ namespace HouseBuilder.Modules.Construction.Domain
     public static class StructureError
     {
         public const string OutsidePlot = "OUTSIDE_PLOT";
+
+        /// <summary>Walls cross or touch away from a shared node (candidate code, not yet in the docs error list).</summary>
+        public const string WallCrossing = "WALL_CROSSING";
     }
 
     /// <summary>Reading helpers shared by the foundation planners and the support rules.</summary>
